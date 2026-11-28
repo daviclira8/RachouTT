@@ -15,20 +15,38 @@ public abstract class Jogador implements Pagavel, Avaliavel {
     private final EstatisticaJogador estatisticas;
     private Posicao posicao;
 
-    public Jogador(long id, String nome, Posicao posicao) throws CadastroInvalidoException{
+    public Jogador(long id, String nome, Posicao posicao, double notaInicial) throws CadastroInvalidoException{
         if(nome == null || nome.trim().isEmpty()){
             throw new CadastroInvalidoException("Nome");
         }
         if (posicao == null){
             throw new CadastroInvalidoException("Posição");
         }
+        validarNota(notaInicial); //pode lançar NotaInvalidaException
+
+        this.id = id;
+        this.nome = nome;
+        this.posicao = posicao;
+        this.historicoNotas = new ArrayList<>();
+        this.historicoNotas.add(notaInicial);
+        this.estatisticas = new EstatisticaJogador();
+    }
+
+    public Jogador(long id, String nome, Posicao posicao) throws CadastroInvalidoException{
+        //Construtor caso o jogador não possua nota inicial
+        if(nome == null || nome.trim().isEmpty()){
+            throw new CadastroInvalidoException("Nome");
+        }
+        if (posicao == null){
+            throw new CadastroInvalidoException("Posição");
+        }
+
         this.id = id;
         this.nome = nome;
         this.posicao = posicao;
         this.historicoNotas = new ArrayList<>();
         this.estatisticas = new EstatisticaJogador();
     }
-
     public String getNome() {
         return nome;
     }
@@ -47,14 +65,21 @@ public abstract class Jogador implements Pagavel, Avaliavel {
         }
     }
 
+    @Override
     public double getNotaGeral(){
         double soma = 0.0;
+        if(this.historicoNotas.size() == 0){
+            return 0.0;
+        }
+
         for(double nota : historicoNotas){
             soma+= nota;
         }
         return (soma/historicoNotas.size());
     }
-    //adicionar notas, atualizar estatisticas, resetar notas
+
+    @Override
+    public abstract double calcularValorAPagar(double custoPorPessoa);
 
     @Override
     public void addNota(double nota){
@@ -89,3 +114,5 @@ public abstract class Jogador implements Pagavel, Avaliavel {
                 "\n}";
     }
 }
+
+//falta somente implementar as alterações nas estatísticas após a escrita desta
