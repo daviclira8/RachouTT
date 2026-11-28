@@ -2,7 +2,8 @@ package racha;
 import jogador.Jogador;
 import jogador.Time;
 import fases.FaseDeGrupos;
-import fases.FaseEliminatoria;
+import fases.PartidaEliminatoria;
+import jogador.JogadorNaoConfirmadoException;
 import java.time.LocalDate;
 import java.math.BigDecimal;
 import java.util.Set;
@@ -20,7 +21,7 @@ public class Racha {
     private Set<Jogador> confirmados;
     private List<Time> times;
     private FaseDeGrupos faseDeGrupos;
-    private FaseEliminatoria faseEliminatoria;
+    private PartidaEliminatoria faseEliminatoria;
 
     public Racha(Long id, LocalDate data, String local, BigDecimal custoTotal, int qtdTimes){
         
@@ -95,12 +96,28 @@ public class Racha {
             throw new RachaException("Jogador nulo");
         }
         if(!status.permiteConfirmacao()){
-            throw new RachaException("O racha não permite configurações.");
+            throw new RachaException("O racha não permite alterações nas confirmações.");
         }
         boolean adicionado = confirmados.add(j);
         if(!adicionado){
             throw new RachaException("O jogador já está confirmado");
         }
+    }
+
+    public void remmoverConfirmacao(Jogador j){
+        if(j == null){
+            throw new RachaException("Jogador nulo");
+        }
+        if(!status.permiteConfirmacao()){
+            throw new RachaException("O racha não permite alterações nas confirmações.");
+        }
+        boolean removido = confirmados.remove(j);
+        if(!removido){
+            throw new JogadorNaoConfirmadoException(j.getId(), "O jogador não está confirmado"); 
+        }
+    }
+
+    public BigDecimal getCustoPorPessoa(){
 
     }
 
