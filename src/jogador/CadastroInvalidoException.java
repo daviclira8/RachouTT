@@ -1,5 +1,8 @@
 package jogador;
-public class CadastroInvalidoException  extends Exception{
+
+import racha.RachaException;
+
+public class CadastroInvalidoException  extends RachaException{
     private String campoErro;
 
     public CadastroInvalidoException(String campoErro){
