@@ -52,6 +52,10 @@ public class Jogador implements Pagavel, Avaliavel {
         return this.estatisticas;
     }
 
+    public long getId(){
+        return this.id;
+    }
+
     protected void validarNota(double nota) throws NotaInvalidaException{
         if(nota < 0.0 || nota > 10.0){
             throw new NotaInvalidaException(nota);
