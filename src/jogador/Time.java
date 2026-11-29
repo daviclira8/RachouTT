@@ -35,6 +35,53 @@ public class Time {
         }
         jogadores.add(j);
         posicoes.put(j, posicao);
-
     }
+    public List<Jogador> getGoleiros(){
+        List<Jogador> goleiros = new ArrayList<>();
+
+        for(Jogador j : jogadores){
+            Posicao posicao = posicoes.get(j);
+            if(!posicao.isLinha()){
+                goleiros.add(j);
+            }
+        }
+        return goleiros;
+    }
+    public double getSomaNotas(){
+        double soma = 0.0;
+        for(Jogador j : jogadores){
+            Posicao posicao = posicoes.get(j);
+           
+            soma += j.getNotaGeral(posicao); 
+        }
+        return soma;
+    }
+
+    public Escalacao sugerirEscalacao() {
+
+        Jogador goleiro = null;
+        List<Jogador> linha = new ArrayList<>();
+
+        double maiorNota = -1.0;
+
+        for (Jogador j : jogadores) {
+
+            Posicao posicao = posicoes.get(j);
+
+            if (!posicao.isLinha()) {
+
+                double nota = j.getNotaGeral(posicao);
+            }
+            if (nota > maiorNota) {
+                goleiro = j;
+                maiorNota = nota;
+            }
+            else {
+            linha.add(j);
+            }
+        }
+        return new Escalacao(goleiro, linha, posicoes);
+    }
+
+
 }
