@@ -11,7 +11,8 @@ public class Jogador implements Pagavel, Avaliavel {
 
     private final long id;
     private final String nome;
-    private final List<Double> historicoNotas;
+    private final List<Double> historicoNotasNoGol = new ArrayList<>();
+    private final List<Double> historicoNotasNaLinha = new ArrayList<>();
     private final EstatisticaJogador estatisticas;
     private Posicao posicao;
 
@@ -22,31 +23,23 @@ public class Jogador implements Pagavel, Avaliavel {
         if (posicao == null){
             throw new CadastroInvalidoException("Posição");
         }
-        validarNota(notaInicial); //pode lançar NotaInvalidaException
+
+        validarNota(notaInicial); //pode lançar @NotaInvalidaException
 
         this.id = id;
         this.nome = nome;
         this.posicao = posicao;
-        this.historicoNotas = new ArrayList<>();
-        this.historicoNotas.add(notaInicial);
+        if(posicao.isLinha()){
+            this.historicoNotasNaLinha.add(notaInicial);
+
+        }
+        else{
+            this.historicoNotasNoGol.add(notaInicial);
+
+        }
         this.estatisticas = new EstatisticaJogador();
     }
 
-    public Jogador(long id, String nome, Posicao posicao) throws CadastroInvalidoException{
-        //Construtor caso o jogador não possua nota inicial
-        if(nome == null || nome.trim().isEmpty()){
-            throw new CadastroInvalidoException("Nome");
-        }
-        if (posicao == null){
-            throw new CadastroInvalidoException("Posição");
-        }
-
-        this.id = id;
-        this.nome = nome;
-        this.posicao = posicao;
-        this.historicoNotas = new ArrayList<>();
-        this.estatisticas = new EstatisticaJogador();
-    }
     public String getNome() {
         return nome;
     }
@@ -56,7 +49,7 @@ public class Jogador implements Pagavel, Avaliavel {
     }
 
     public EstatisticaJogador getEstatisticas() {
-        return estatisticas;
+        return this.estatisticas;
     }
 
     protected void validarNota(double nota) throws NotaInvalidaException{
@@ -66,16 +59,28 @@ public class Jogador implements Pagavel, Avaliavel {
     }
 
     @Override
-    public double getNotaGeral(){
+    public double getNotaGeral(Posicao posicao){
         double soma = 0.0;
-        if(this.historicoNotas.size() == 0){
-            return 0.0;
-        }
+        if(posicao.isLinha()){
+            if(this.historicoNotasNaLinha.isEmpty()){
+                return 0.0;
+            }
 
-        for(double nota : historicoNotas){
-            soma+= nota;
+            for(double nota : this.historicoNotasNaLinha){
+                soma+= nota;
+            }
+            return (soma / this.historicoNotasNaLinha.size());
         }
-        return (soma/historicoNotas.size());
+        else{
+            if(this.historicoNotasNoGol.isEmpty()){
+                return 0.0;
+            }
+
+            for(double nota : this.historicoNotasNoGol){
+                soma+= nota;
+            }
+            return (soma / this.historicoNotasNoGol.size());
+        }
     }
 
     @Override
@@ -91,7 +96,19 @@ public class Jogador implements Pagavel, Avaliavel {
     @Override
     public void addNota(double nota){
         validarNota(nota);
-        this.historicoNotas.add(nota);
+        if(this.posicao.isLinha()){
+            this.historicoNotasNaLinha.add(nota);
+        }
+        else this.historicoNotasNoGol.add(nota);
+    }
+
+    public void trocarPosicao(Posicao posicao){
+        if(posicao == null){
+            throw new CadastroInvalidoException("Posição nula");
+        }
+        else{
+            this.posicao = posicao;
+        }
     }
 
     @Override
@@ -101,7 +118,7 @@ public class Jogador implements Pagavel, Avaliavel {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || this.getClass() != o.getClass()) return false;
         Jogador jogador = (Jogador) o;
         return id == jogador.id;
     }
@@ -121,5 +138,3 @@ public class Jogador implements Pagavel, Avaliavel {
                 "\n}";
     }
 }
-
-//falta somente implementar as alterações nas estatísticas após a escrita desta
