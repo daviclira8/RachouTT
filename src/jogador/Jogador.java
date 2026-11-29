@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class Jogador implements Pagavel, Avaliavel {
+public class Jogador implements Pagavel, Avaliavel {
 
     private final long id;
     private final String nome;
@@ -79,7 +79,14 @@ public abstract class Jogador implements Pagavel, Avaliavel {
     }
 
     @Override
-    public abstract double calcularValorAPagar(double custoPorPessoa);
+    public double calcularValorAPagar(double custoPorPessoa) throws IllegalArgumentException{
+        if(custoPorPessoa < 0.0){
+            throw new IllegalArgumentException("Valor negativo inserido");
+        }
+
+        if(this.posicao == Posicao.goleiro) return 0.0;
+        else return custoPorPessoa;
+    }
 
     @Override
     public void addNota(double nota){
