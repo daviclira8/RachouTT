@@ -10,6 +10,9 @@ import java.util.Set;
 import java.util.List;
 import java.util.HashSet;
 import java.util.ArrayList;
+import java.math.RoundingMode;
+import java.util.Map;
+import java.util.HashMap;
 
 public class Racha {
     private Long id;
@@ -118,6 +121,27 @@ public class Racha {
     }
 
     public BigDecimal getCustoPorPessoa(){
+        int qtdDeJogadoresLinha = 0;
+
+        for(Jogador j : confirmados){
+            if(!j.isGoleiro()){
+                qtdDeJogadoresLinha++;
+            }
+        }
+        if(qtdDeJogadoresLinha == 0){
+            throw new RachaException("Não temos nenhum jogador de linha confirmado");
+        }
+
+        BigDecimal divisor = BigDecimal.valueOf(qtdDeJogadoresLinha);
+
+        BigDecimal custoPorPessoa = custoTotal.divide(divisor, 2, RoundingMode.HALF_UP);
+        return custoPorPessoa;
+    }
+
+    public Map<Jogador, BigDecimal> calcularPagamentos(){
+        Map<Jogador, BigDecimal> pagamentos = new HashMap<>();
+        BigDecimal custoPorPessoa = getCustoPorPessoa();
+        
 
     }
 
