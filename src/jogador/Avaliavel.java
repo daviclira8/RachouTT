@@ -1,4 +1,5 @@
 package jogador;
-public class Avaliavel {
-    
+public interface Avaliavel {
+    void addNota(double nota);
+    double getNotaGeral(Posicao posicao);
 }
