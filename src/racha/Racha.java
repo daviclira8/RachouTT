@@ -1,9 +1,13 @@
 package racha;
 import jogador.Jogador;
 import jogador.Time;
+import sorteio.EstrategiaSorteio;
+import sorteio.SorteioInvalidoException;
 import fases.FaseDeGrupos;
 import fases.PartidaEliminatoria;
 import jogador.JogadorNaoConfirmadoException;
+import jogador.Posicao;
+
 import java.time.LocalDate;
 import java.math.BigDecimal;
 import java.util.Set;
@@ -22,6 +26,7 @@ public class Racha {
     private int qtdTimes;
     private StatusRacha status;
     private Set<Jogador> confirmados;
+    private Map<Jogador, Posicao> posicoesConfirmadas;
     private List<Time> times;
     private FaseDeGrupos faseDeGrupos;
     private PartidaEliminatoria faseEliminatoria;
@@ -38,6 +43,7 @@ public class Racha {
         this.status = StatusRacha.ABERTO;
         this.confirmados = new HashSet<>();
         this.times = new ArrayList<>();
+        this.posicoesConfirmadas = new HashMap<>();
         this.faseDeGrupos = null;
         this.faseEliminatoria = null;
 
@@ -94,9 +100,12 @@ public class Racha {
         return List.copyOf(times);
     }
 
-    public void confirmarPresenca(Jogador j){
+    public void confirmarPresenca(Jogador j, Posicao posicao){
         if(j == null){
             throw new RachaException("Jogador nulo");
+        }
+        if(posicao == null){
+            throw new RachaException("A posição deve ser informada.");
         }
         if(!status.permiteConfirmacao()){
             throw new RachaException("O racha não permite alterações nas confirmações.");
@@ -105,6 +114,7 @@ public class Racha {
         if(!adicionado){
             throw new RachaException("O jogador já está confirmado");
         }
+        posicoesConfirmadas.put(j, posicao);
     }
 
     public void remmoverConfirmacao(Jogador j){
@@ -118,13 +128,15 @@ public class Racha {
         if(!removido){
             throw new JogadorNaoConfirmadoException(j.getId(), "O jogador não está confirmado"); 
         }
+        posicoesConfirmadas.remove(j);
     }
 
     public BigDecimal getCustoPorPessoa(){
         int qtdDeJogadoresLinha = 0;
 
         for(Jogador j : confirmados){
-            if(!j.isGoleiro()){
+            Posicao posicao = posicoesConfirmadas.get(j);
+            if (posicao.isLinha()) {
                 qtdDeJogadoresLinha++;
             }
         }
@@ -135,12 +147,48 @@ public class Racha {
         BigDecimal divisor = BigDecimal.valueOf(qtdDeJogadoresLinha);
 
         BigDecimal custoPorPessoa = custoTotal.divide(divisor, 2, RoundingMode.HALF_UP);
+        
         return custoPorPessoa;
     }
 
     public Map<Jogador, BigDecimal> calcularPagamentos(){
         Map<Jogador, BigDecimal> pagamentos = new HashMap<>();
         BigDecimal custoPorPessoa = getCustoPorPessoa();
+        
+        for(Jogador j : confirmados){
+            Posicao posicao = posicoesConfirmadas.get(j);
+            
+            if(posicao.isLinha()){
+                pagamentos.put(j, custoPorPessoa);
+            }else {
+                pagamentos.put(j, BigDecimal.ZERO);
+            }
+        }
+        return pagamentos;
+    }
+
+    public void sortearTimes(EstrategiaSorteio e) {
+        if (e == null) {
+            throw new RachaException("Estratégia de sorteio inválida.");
+        }
+        if (status != StatusRacha.ABERTO) {
+            throw new RachaException("O racha não está aberto para sorteio.");
+        }
+        
+        int minimoPorTime = 2;
+        int minimoNecessario = qtdTimes * minimoPorTime;
+
+        if(confirmados.size() < qtdTimes){
+            throw new SorteioInvalidoException(minimoNecessario, "Quantidade insuficiente de jogadores confirmados");
+        }
+        
+        
+        this.times = e.sortear(Map.copyOf(posicoesConfirmadas), qtdTimes);
+
+        this.status = StatusRacha.TIMES_SORTEADOS;
+    }
+
+    public void iniciarFaseDeGrupos(int timesPorGrupo, int classificadosPorGrupo){
         
 
     }
