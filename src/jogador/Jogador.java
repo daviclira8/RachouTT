@@ -17,12 +17,7 @@ public class Jogador implements Pagavel, Avaliavel {
     private Posicao posicao;
 
     public Jogador(long id, String nome, Posicao posicao, double notaInicial) throws CadastroInvalidoException{
-        if(nome == null || nome.trim().isEmpty()){
-            throw new CadastroInvalidoException("Nome");
-        }
-        if (posicao == null){
-            throw new CadastroInvalidoException("Posição");
-        }
+        validarNomeEPosicao(nome, posicao);
 
         validarNota(notaInicial); //pode lançar @NotaInvalidaException
 
@@ -40,6 +35,45 @@ public class Jogador implements Pagavel, Avaliavel {
         this.estatisticas = new EstatisticaJogador();
     }
 
+    /**
+     * Construtor utilizado para restaurar um jogador com histórico completo de notas e estatísticas.
+     */
+    public Jogador(long id, String nome, Posicao posicao,
+                   List<Double> historicoNotasNaLinha,
+                   List<Double> historicoNotasNoGol,
+                   EstatisticaJogador estatisticas) throws CadastroInvalidoException {
+        validarNomeEPosicao(nome, posicao);
+
+        this.id = id;
+        this.nome = nome;
+        this.posicao = posicao;
+        adicionarNotasValidadas(historicoNotasNaLinha, this.historicoNotasNaLinha, "Nota na linha");
+        adicionarNotasValidadas(historicoNotasNoGol, this.historicoNotasNoGol, "Nota no gol");
+        this.estatisticas = estatisticas != null ? estatisticas : new EstatisticaJogador();
+    }
+
+    private void validarNomeEPosicao(String nome, Posicao posicao) throws CadastroInvalidoException {
+        if(nome == null || nome.trim().isEmpty()){
+            throw new CadastroInvalidoException("Nome");
+        }
+        if (posicao == null){
+            throw new CadastroInvalidoException("Posição");
+        }
+    }
+
+    private void adicionarNotasValidadas(List<Double> origem, List<Double> destino, String campoErro) {
+        if (origem == null) {
+            return;
+        }
+        for (Double nota : origem) {
+            if (nota == null) {
+                throw new CadastroInvalidoException(campoErro);
+            }
+            validarNota(nota);
+            destino.add(nota);
+        }
+    }
+
     public String getNome() {
         return nome;
     }
@@ -50,6 +84,14 @@ public class Jogador implements Pagavel, Avaliavel {
 
     public EstatisticaJogador getEstatisticas() {
         return this.estatisticas;
+    }
+
+    public List<Double> getHistoricoNotasNoGol() {
+        return List.copyOf(this.historicoNotasNoGol);
+    }
+
+    public List<Double> getHistoricoNotasNaLinha() {
+        return List.copyOf(this.historicoNotasNaLinha);
     }
 
     public long getId(){
