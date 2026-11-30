@@ -178,7 +178,7 @@ public class Racha {
         int minimoPorTime = 2;
         int minimoNecessario = qtdTimes * minimoPorTime;
 
-        if(confirmados.size() < qtdTimes){
+        if(confirmados.size() < minimoNecessario){
             throw new SorteioInvalidoException(minimoNecessario, "Quantidade insuficiente de jogadores confirmados");
         }
         
