@@ -5,15 +5,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Comparator;
 
-import jogador.Goleiro;
 import jogador.Jogador;
 import jogador.Posicao;
 import jogador.Time;
 import racha.RachaException;
 
 public class SorteioEquilibrado implements EstrategiaSorteio {
-
-    @Override    
+    
+    @Override  
     public List<Time> sortear(Map<Jogador, Posicao> posicoesConfirmadas, int qtdTimes) {
         validarDados(posicoesConfirmadas, qtdTimes);
 
@@ -23,7 +22,6 @@ public class SorteioEquilibrado implements EstrategiaSorteio {
             Time novoTime = new Time("Time " + i);
             times.add(novoTime);
         }
-        return times;
 
         List<Jogador> jogadorLinha = new ArrayList<>();
         List<Jogador> goleiros = new ArrayList<>();
@@ -38,7 +36,7 @@ public class SorteioEquilibrado implements EstrategiaSorteio {
             }
         }
 
-         // Definir o critério de comparação
+         // Definir o critério de comparação, permite escolher qual critério de avaliação usar para comparar os jogadores, no caso, as notas.
         Comparator<Jogador> comparador = Comparator.comparingDouble(
             (Jogador j) -> {
                 Posicao posicao = posicoesConfirmadas.get(j);
@@ -50,12 +48,13 @@ public class SorteioEquilibrado implements EstrategiaSorteio {
         goleiros.sort(comparador.reversed());
         jogadorLinha.sort(comparador.reversed());
 
+        distribuirGoleiros(goleiros, times, posicoesConfirmadas);
+        distribuirLinha(jogadorLinha, times, posicoesConfirmadas);
+
         return times;
     }
     
-    
-    
-    public void validarDados(Map<Jogador, Posicao> jogadores, int qtdTimes){
+    private void validarDados(Map<Jogador, Posicao> jogadores, int qtdTimes){
         if(jogadores == null){
             throw new RachaException("Não temos jogadores para realizar o sorteio");
         }
@@ -72,14 +71,60 @@ public class SorteioEquilibrado implements EstrategiaSorteio {
         }
     }
     
-    public List<Time> sortear(Map<Jogador, Posicao> confirmados, int qtdTimes){
+   
+    private void distribuirGoleiros(List<Jogador> goleiros, List<Time> times, Map<Jogador, Posicao> posicoesConfirmadas) {
 
-    }
-    private void distribuirGoleiros(List<Goleiro> g, List<Time> t){
+        for (Jogador j : goleiros) { //Percorre os goleiros em ordem crescente de nota.
 
-    }
-    private void distribuirLinha(List<Jogador> j, List<Time> t){
+            Time escolhido = times.get(0); // Usa o primeiro time como referencia.
 
+            for (Time t : times) { // Analisa os times para encontrar o mais adequado.
+
+                int qtdGoleirosAtual = t.getGoleiros().size(); // Quantidade de goleiros.
+
+                int qtdGoleirosEscolhido = escolhido.getGoleiros().size(); // Verifica quantos goleiros um time tem. 
+
+                if (qtdGoleirosAtual < qtdGoleirosEscolhido) { // O goleiro vai primeiro para o time que não tem goleiros.
+
+                    escolhido = t;
+
+                } else if (qtdGoleirosAtual == qtdGoleirosEscolhido) { // Em caso de empate, prioriza o time com menor soma de notas.
+
+                    if (t.getSomaNotas() < escolhido.getSomaNotas()) {
+                    escolhido = t;
+                    }
+                }
+            }
+            Posicao posicao = posicoesConfirmadas.get(j); // Recupera a posição confirmada no racha.
+
+            escolhido.adicionarJogador(j, posicao); // Adiciona o goleiro, ápos todas as verificações.
+        }
     }
-    
+
+    private void distribuirLinha(List<Jogador> jogadorLinha, List<Time> times, Map<Jogador, Posicao> posicoesConfirmadas) {
+
+        for (Jogador j : jogadorLinha) { // Percorre os jogadores em ordem crecente de nota.
+
+            Time escolhido = times.get(0); // COmeça do primeiro time.
+
+            for (Time t : times) { // Procura o time mais adequado para receber o jogador.
+
+                int qtdJogadoresAtual = t.getJogadores().size(); // Verifica a quantidade de jogadores do time. 
+
+                int qtdJogadoresEscolhido = escolhido.getJogadores().size();    
+
+                if (qtdJogadoresAtual < qtdJogadoresEscolhido) { //Prioriza o time com menos integrantes.
+                    escolhido = t;
+                } else if (qtdJogadoresAtual == qtdJogadoresEscolhido) {
+                    if (t.getSomaNotas() < escolhido.getSomaNotas()) { // Escolhe o time com a menor soma de notas.
+                    escolhido = t;
+                    }
+                }
+            }
+        
+        Posicao posicao = posicoesConfirmadas.get(j);
+
+        escolhido.adicionarJogador(j, posicao);
+        }
+    }
 }
