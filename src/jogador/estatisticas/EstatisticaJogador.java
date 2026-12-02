@@ -10,6 +10,7 @@ public class EstatisticaJogador {
     private int golsSofridos;
     private int vitorias;
     private int titulos;
+    private int vices;
     private int partidasJogadas;
 
     public EstatisticaJogador() {
@@ -56,6 +57,8 @@ public class EstatisticaJogador {
         return partidasJogadas;
     }
 
+    public int getVices(){return this.vices;}
+
     @Override
     public String toString() {
         return "EstatisticaJogador{" +
@@ -96,6 +99,20 @@ public class EstatisticaJogador {
     public void addPartidasJogadas(int partidasJogadas) {
         this.validarNaoNegativo(partidasJogadas, "Partidas Jogadas"); //Pode lançar @IllegalArgumentException
         this.partidasJogadas = partidasJogadas;
+    }
+
+    public void registrarPartida(int gols, int assistencias, int golsSofridos, boolean venceu,boolean eraFinal){
+        this.partidasJogadas++;
+        this.addGols(gols);
+        this.addAssistencias(assistencias);
+        this.addGolsSofridos(golsSofridos);
+        if(venceu){
+            this.vitorias++;
+            if(eraFinal){
+                this.titulos++;
+            }
+        }
+        else if(eraFinal) this.vices++;
     }
 }
 
