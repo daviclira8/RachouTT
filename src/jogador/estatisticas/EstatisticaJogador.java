@@ -73,12 +73,12 @@ public class EstatisticaJogador {
 
     public void addGols(int gols) {
         this.validarNaoNegativo(gols, "Gols"); //Pode lançar @IllegalArgumentException
-        this.gols = gols;
+        this.gols += gols;
     }
 
     public void addAssistencias(int assistencias) {
         this.validarNaoNegativo(assistencias, "Assistências"); //Pode lançar @IllegalArgumentException
-        this.assistencias = assistencias;
+        this.assistencias += assistencias;
     }
 
     public void addGolsSofridos(int golsSofridos) {
@@ -88,17 +88,17 @@ public class EstatisticaJogador {
 
     public void addVitorias(int vitorias) {
         this.validarNaoNegativo(vitorias, "Vitorias"); //Pode lançar @IllegalArgumentException
-        this.vitorias = vitorias;
+        this.vitorias += vitorias;
     }
 
     public void addTitulos(int titulos) {
         this.validarNaoNegativo(titulos, "Títulos"); //Pode lançar @IllegalArgumentException
-        this.titulos = titulos;
+        this.titulos += titulos;
     }
 
     public void addPartidasJogadas(int partidasJogadas) {
         this.validarNaoNegativo(partidasJogadas, "Partidas Jogadas"); //Pode lançar @IllegalArgumentException
-        this.partidasJogadas = partidasJogadas;
+        this.partidasJogadas += partidasJogadas;
     }
 
     public void registrarPartida(int gols, int assistencias, int golsSofridos, boolean venceu,boolean eraFinal){
