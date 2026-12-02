@@ -61,7 +61,7 @@ public class Jogador implements Pagavel, Avaliavel {
         }
     }
 
-    private void adicionarNotasValidadas(List<Double> origem, List<Double> destino, String campoErro) {
+    public static void adicionarNotasValidadas(List<Double> origem, List<Double> destino, String campoErro) {
         if (origem == null) {
             return;
         }
@@ -98,9 +98,9 @@ public class Jogador implements Pagavel, Avaliavel {
         return this.id;
     }
 
-    protected void validarNota(double nota) throws NotaInvalidaException{
+    public static void validarNota(double nota) throws NotaInvalidaException{
         if(nota < 0.0 || nota > 10.0){
-            throw new NotaInvalidaException(nota);
+            throw new NotaInvalidaException(nota, "Não valida");
         }
     }
 
