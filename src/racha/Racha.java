@@ -4,6 +4,8 @@ import jogador.Time;
 import sorteio.EstrategiaSorteio;
 import sorteio.SorteioInvalidoException;
 import fases.FaseDeGrupos;
+import fases.MataMata;
+import fases.Partida;
 import fases.PartidaEliminatoria;
 import jogador.JogadorNaoConfirmadoException;
 import jogador.Posicao;
@@ -16,6 +18,7 @@ import java.util.HashSet;
 import java.util.ArrayList;
 import java.math.RoundingMode;
 import java.util.Map;
+import java.util.Optional;
 import java.util.HashMap;
 
 public class Racha {
@@ -29,7 +32,7 @@ public class Racha {
     private Map<Jogador, Posicao> posicoesConfirmadas;
     private List<Time> times;
     private FaseDeGrupos faseDeGrupos;
-    private PartidaEliminatoria faseEliminatoria;
+    private MataMata faseEliminatoria;
 
     public Racha(Long id, LocalDate data, String local, BigDecimal custoTotal, int qtdTimes){
         
@@ -188,9 +191,91 @@ public class Racha {
         this.status = StatusRacha.TIMES_SORTEADOS;
     }
 
-    public void iniciarFaseDeGrupos(int timesPorGrupo, int classificadosPorGrupo){
-        
+    public void iniciarFaseDeGrupos(int timesPorGrupo, int classificadosPorGrupo) {
 
+        if (status != StatusRacha.TIMES_SORTEADOS) {
+            throw new RachaException("Os times precisam ser sorteados primeiro.");
+        }
+
+        if (timesPorGrupo < 2 || timesPorGrupo > times.size()) {
+            throw new RachaException("Quantidade de times por grupo inválida.");
+        }
+
+        if (classificadosPorGrupo < 1 || classificadosPorGrupo > timesPorGrupo) {
+        throw new RachaException("Quantidade de classificados inválida.");
+        }
+
+        FaseDeGrupos novaFase = new FaseDeGrupos(List.copyOf(times), timesPorGrupo, classificadosPorGrupo);
+
+        novaFase.gerarPartidas();
+
+        this.faseDeGrupos = novaFase;
+
+        this.status = StatusRacha.FASE_DE_GRUPOS;
+    }
+
+    public void iniciarEliminatorias() {
+
+        if (status != StatusRacha.FASE_DE_GRUPOS) {
+            throw new RachaException("O racha não está na fase de grupos.");
+        }
+
+        if (faseDeGrupos == null || !faseDeGrupos.isConcluida()) {
+            throw new RachaException("A fase de grupos ainda não terminou.");
+        }
+
+        List<Time> classificados = faseDeGrupos.getClassificados();
+
+        if (classificados.size() < 2) {
+            throw new RachaException("Quantidade insuficiente de times classificados.");
+        }
+
+        MataMata novaFase = new MataMata(List.copyOf(classificados));
+
+        novaFase.gerarPartidas();
+
+        this.faseEliminatoria = novaFase;
+
+        this.status = StatusRacha.ELIMINATORIAS;
+    }
+
+    public List<Partida> getPartidas() {
+        //Retorna todas as partidas que aconteceram no racha.
+        List<Partida> partidas = new ArrayList<>();
+
+        if (faseDeGrupos != null) {
+            partidas.addAll(faseDeGrupos.getPartidas());
+        }
+
+        if (faseEliminatoria != null) {
+            partidas.addAll(faseEliminatoria.getPartidas());
+        }
+
+        return List.copyOf(partidas);
+    }
+
+    public Optional<Time> getCampeao() {
+        if (faseEliminatoria == null) {
+            return Optional.empty();
+        }
+        return faseEliminatoria.getCampeao();
+    }
+
+    public void finalizar() {
+
+        if (status != StatusRacha.ELIMINATORIAS) {
+            throw new RachaException("O racha não está na fase eliminatória.");
+        }
+
+        if (faseEliminatoria == null || !faseEliminatoria.isConcluida()) {
+        throw new RachaException("A fase eliminatória ainda não terminou.");
+        }
+
+        if (getCampeao().isEmpty()) {
+            throw new RachaException("O racha ainda não possui um campeão.");
+        }
+
+        this.status = StatusRacha.FINALIZADO;
     }
 
 }   
