@@ -2,6 +2,7 @@ package racha;
 
 import jogador.Jogador;
 import jogador.Posicao;
+import jogador.JogadoresCadastradatos;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -13,8 +14,13 @@ public class GerenciadorRachas {
 
     private final List<Racha> rachas;
     private long proximoId;
+    private final List<JogadoresCadastradatos> cadastro;
     //Inicializa o gerenciador 
-    public GerenciadorRachas() {
+    public GerenciadorRachas(JogadoresCadastradatos cadastro) {
+        if(cadastro == null){
+            throw new RachaException("Cadastro de jogadores inválidos");
+        }
+        this.cadastro = cadastro;
         this.rachas = new ArrayList<>();
         this.proximoId = 1;
     }
@@ -50,10 +56,15 @@ public class GerenciadorRachas {
         throw new RachaException("Racha não encontrado.");
     }
     //Localiza o racha e delega confirmação
-    public void confirmarPresenca(Long rachaId, Jogador jogador, Posicao posicao) {
-
+    public void confirmarPresenca(Long rachaId, Long jogadorId, Posicao posicao) {
+        //Valida o ID do jogador.
+        if(jogadorId == null || jogadorId <= 0){
+            throw new RachaException("ID do jogador inválido");
+        }
+        //Busca o racha, o qual vamos confirmar a presença.
         Racha racha = buscarRacha(rachaId);
-
+        //Busca o jogador pelo ID, usamos orElseThrow para caso o jogador seja vazio.
+        Jogador jogador = cadastro.buscarJogador(jogadorId).orElseThrow(() -> new RachaException("Jogador não encontrado"));
         racha.confirmarPresenca(jogador, posicao);
     }
     //Encontra o racha mais próximo da data atual que não esteja finalizado

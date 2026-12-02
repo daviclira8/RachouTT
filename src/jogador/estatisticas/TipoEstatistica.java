@@ -1,4 +1,7 @@
 package jogador.estatisticas;
-public class TipoEstatistica {
-    
+public enum TipoEstatistica {
+    CAMPEAO, 
+    ARTILHARIA,
+    ASSISTENCIA,
+    GOLEIRO_MENOS_VAZADO;
 }
