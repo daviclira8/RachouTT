@@ -25,7 +25,7 @@ public class EstatisticaJogador {
         this.partidasJogadas = validarNaoNegativo(partidasJogadas, "partidas jogadas");
     }
 
-    private int validarNaoNegativo(int valor, String campo) {
+    private int validarNaoNegativo(int valor, String campo) throws IllegalArgumentException{
         if (valor < 0) {
             throw new IllegalArgumentException("Estatística não pode ser negativa: " + campo);
         }
@@ -67,4 +67,35 @@ public class EstatisticaJogador {
                 ", partidasJogadas=" + partidasJogadas +
                 '}';
     }
+
+    public void addGols(int gols) {
+        this.validarNaoNegativo(gols, "Gols"); //Pode lançar @IllegalArgumentException
+        this.gols = gols;
+    }
+
+    public void addAssistencias(int assistencias) {
+        this.validarNaoNegativo(assistencias, "Assistências"); //Pode lançar @IllegalArgumentException
+        this.assistencias = assistencias;
+    }
+
+    public void addGolsSofridos(int golsSofridos) {
+        this.validarNaoNegativo(golsSofridos, "Gols Sofridos"); //Pode lançar @IllegalArgumentException
+        this.golsSofridos = golsSofridos;
+    }
+
+    public void addVitorias(int vitorias) {
+        this.validarNaoNegativo(vitorias, "Vitorias"); //Pode lançar @IllegalArgumentException
+        this.vitorias = vitorias;
+    }
+
+    public void addTitulos(int titulos) {
+        this.validarNaoNegativo(titulos, "Títulos"); //Pode lançar @IllegalArgumentException
+        this.titulos = titulos;
+    }
+
+    public void addPartidasJogadas(int partidasJogadas) {
+        this.validarNaoNegativo(partidasJogadas, "Partidas Jogadas"); //Pode lançar @IllegalArgumentException
+        this.partidasJogadas = partidasJogadas;
+    }
 }
+
