@@ -16,19 +16,27 @@ public class JogadoresCadastrados {
     private long id = 1L;
     private final Map<Long, Jogador> jogadores = new HashMap<>();
 
-    public void cadastrarJogador(String nome, Posicao posicao, double notaInicial) throws CadastroInvalidoException{
-        if (nome == null || nome.trim().isEmpty()) {
+    public String validarNomeDisponivel(String nome) {
+        if (nome == null) {
             throw new CadastroInvalidoException("Nome");
         }
 
         String nomeLimpo = nome.trim();
+        if (!nomeLimpo.matches("\\p{L}+")) {
+            throw new CadastroInvalidoException("Nome");
+        }
+
         boolean jaCadastrado = this.jogadores.values().stream()
                 .anyMatch(j -> j.getNome().equalsIgnoreCase(nomeLimpo));
-
         if (jaCadastrado) {
             throw new CadastroInvalidoException("Jogador já cadastrado");
         }
 
+        return nomeLimpo;
+    }
+
+    public void cadastrarJogador(String nome, Posicao posicao, double notaInicial) throws CadastroInvalidoException{
+        String nomeLimpo = validarNomeDisponivel(nome);
         Jogador jogador = new Jogador(this.id, nomeLimpo, posicao, notaInicial);
         this.jogadores.put(this.id, jogador);
         this.id++;
@@ -38,18 +46,7 @@ public class JogadoresCadastrados {
                    List<Double> historicoNotasNaLinha,
                    List<Double> historicoNotasNoGol,
                    EstatisticaJogador estatisticas){
-        if (nome == null || nome.trim().isEmpty()) {
-            throw new CadastroInvalidoException("Nome");
-        }
-
-        String nomeLimpo = nome.trim();
-        boolean jaCadastrado = this.jogadores.values().stream()
-                .anyMatch(j -> j.getNome().equalsIgnoreCase(nomeLimpo));
-
-        if (jaCadastrado) {
-            throw new CadastroInvalidoException("Jogador já cadastrado");
-        }
-
+        String nomeLimpo = validarNomeDisponivel(nome);
         Jogador jogador = new Jogador(this.id, nomeLimpo, posicao, historicoNotasNaLinha, historicoNotasNoGol, estatisticas);
         this.jogadores.put(this.id, jogador);
         this.id++;

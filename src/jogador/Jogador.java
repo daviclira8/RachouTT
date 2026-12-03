@@ -53,7 +53,7 @@ public class Jogador implements Pagavel, Avaliavel {
     }
 
     private void validarNomeEPosicao(String nome, Posicao posicao) throws CadastroInvalidoException {
-        if(nome == null || nome.trim().isEmpty()){
+        if(nome == null || !nome.matches("\\p{L}+")){
             throw new CadastroInvalidoException("Nome");
         }
         if (posicao == null){
@@ -78,6 +78,7 @@ public class Jogador implements Pagavel, Avaliavel {
         return nome;
     }
 
+    
     public Posicao getPosicao() {
         return posicao;
     }
@@ -99,7 +100,7 @@ public class Jogador implements Pagavel, Avaliavel {
     }
 
     public static void validarNota(double nota) throws NotaInvalidaException{
-        if(nota < 0.0 || nota > 10.0){
+        if(!Double.isFinite(nota) || nota < 0.0 || nota > 10.0){
             throw new NotaInvalidaException(nota, "Não valida");
         }
     }
@@ -182,5 +183,9 @@ public class Jogador implements Pagavel, Avaliavel {
                 "\nestatisticas=" + estatisticas +
                 "\nposicao=" + posicao +
                 "\n}";
+    }
+
+    public void setPosicao(Posicao posicao) {
+        this.posicao = posicao;
     }
 }
