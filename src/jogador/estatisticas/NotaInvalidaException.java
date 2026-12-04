@@ -4,8 +4,8 @@ import racha.RachaException;
 public class NotaInvalidaException extends RachaException{
     private double notaInformada;
 
-    public NotaInvalidaException(double notaInformada, String mensagem){
-        super(mensagem);
+    public NotaInvalidaException(double notaInformada){
+        super("Nota informada Inválida");
         this.notaInformada = notaInformada;
     }    
 
