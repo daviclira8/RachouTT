@@ -5,6 +5,8 @@ import java.util.Scanner;
 import exceptions.OpcaoInvalidaException;
 import jogador.Jogador;
 import jogador.JogadoresCadastrados;
+import racha.GerenciadorRachas;
+import racha.*;
 
 public class Menus {
     public static void menuPrincipal(Scanner sc, JogadoresCadastrados jc){
@@ -16,7 +18,8 @@ public class Menus {
                 System.out.println("Funcionalidades:");
                 System.out.println("0 - Encerrar programa");
                 System.out.println("1 - Jogadores");
-                opcao = Leituras.lerOpcao(0, 1, sc);
+                System.out.println("2 - Gerenciamento Racha");
+                opcao = Leituras.lerOpcao(0, 2, sc);
                 entradaValida = true;
             } catch (OpcaoInvalidaException e) {
                 System.out.println("ERRO: " + e.getMessage());
@@ -106,5 +109,76 @@ public class Menus {
                 break;
         }
     }
-    
+    public static void menuGerenciamentoRacha(Scanner sc, GerenciadorRachas gr, JogadoresCadastrados jc){
+        System.out.println("=====Gerenciador de Rachas=====");
+        int opcao = 0;
+        boolean entradaValida = false;
+        while (entradaValida != true) {
+            try {
+                System.out.println("Funcionalidades:");
+                System.out.println("0 - Voltar");
+                System.out.println("1 - Lista de Rachas");
+                System.out.println("2 - Criar Racha");
+                System.out.println("3 - Buscar Racha");
+                System.out.println("4 - Procurar proximo Racha");
+                opcao = Leituras.lerOpcao(0, 4, sc);
+                entradaValida = true;
+            } catch (OpcaoInvalidaException e) {
+                System.out.println("ERRO: " + e.getMessage());
+                System.out.println("Tente novamente.\n");
+            }
+        }
+        switch (opcao) {
+            case 0: 
+                menuPrincipal(sc, jc);    
+                break;
+            case 1:
+                PedidosInformacoes.pedirListaRachas(sc, gr, jc);
+                break;
+                
+            case 2:
+                PedidosInformacoes.pedirCriacaoRacha(sc, gr, jc);
+                break;
+            case 3:
+                PedidosInformacoes.pedirBuscaRacha(sc, gr, jc);
+                break;
+            case 4:
+                PedidosInformacoes.pedirProximoRacha(sc, gr, jc);
+                break;
+        }
+    }
+    public static void menuRacha(Scanner sc, Racha r, GerenciadorRachas gr, JogadoresCadastrados jc){
+        //voltar
+        //Exibir informações 
+        //editar informações
+        System.out.println("=====Racha " + r.getId() + "=====");
+        int opcao = 0;
+        boolean entradaValida = false;
+        while (entradaValida != true) {
+            try {
+                System.out.println("Funcionalidades:");
+                System.out.println("0 - Voltar");
+                System.out.println("1 - Exibir Racha");
+                System.out.println("2 - Editar Jogador");
+                opcao = Leituras.lerOpcao(0, 2, sc);
+                entradaValida = true;
+            } catch (OpcaoInvalidaException e) {
+                System.out.println("ERRO: " + e.getMessage());
+                System.out.println("Tente novamente.\n");
+            }
+        }
+        switch (opcao) {
+            case 0: 
+                menuGerenciamentoRacha(sc, gr, jc);    
+                break;
+            case 1:
+                Funcoes.exibirRacha(sc, r);
+                menuRacha(sc, r, gr, jc);
+                break;
+                
+            case 2:
+                
+                break;
+        }
+    }
 }

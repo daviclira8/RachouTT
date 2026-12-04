@@ -1,4 +1,5 @@
 package racha;
+import jogador.*;
 import jogador.Jogador;
 import jogador.Time;
 import sorteio.EstrategiaSorteio;
@@ -22,11 +23,11 @@ import java.util.Optional;
 import java.util.HashMap;
 
 public class Racha {
-    private Long id;
-    private LocalDate data;
-    private String local;
-    private BigDecimal custoTotal;
-    private int qtdTimes;
+    private Long id; //const
+    private LocalDate data; //const
+    private String local; //const
+    private BigDecimal custoTotal; //const
+    private int qtdTimes; //const
     private StatusRacha status;
     private Set<Jogador> confirmados;
     private Map<Jogador, Posicao> posicoesConfirmadas;
@@ -98,6 +99,10 @@ public class Racha {
     public Set<Jogador> getConfirmados(){
         return Set.copyOf(confirmados);
     }
+
+    public Map<Jogador, Posicao> getPosicoesConfirmadas(){
+        return Map.copyOf(posicoesConfirmadas);
+    }
     
     public List<Time> getTimes(){
         return List.copyOf(times);
@@ -120,7 +125,7 @@ public class Racha {
         posicoesConfirmadas.put(j, posicao);
     }
 
-    public void remmoverConfirmacao(Jogador j){
+    public void removerConfirmacao(Jogador j){
         if(j == null){
             throw new RachaException("Jogador nulo");
         }
