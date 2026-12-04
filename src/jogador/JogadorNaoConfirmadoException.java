@@ -1,4 +1,5 @@
 package jogador;
+import racha.RachaException;
 public class JogadorNaoConfirmadoException extends RachaException {
     private long jogadorId;
 
