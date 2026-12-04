@@ -36,6 +36,11 @@ public class Time {
         jogadores.add(j);
         posicoes.put(j, posicao);
     }
+
+    public String getNome() {
+        return nome;
+    }
+
     public List<Jogador> getGoleiros(){
         List<Jogador> goleiros = new ArrayList<>();
 
@@ -63,14 +68,14 @@ public class Time {
         List<Jogador> linha = new ArrayList<>();
 
         double maiorNota = -1.0;
-
+        double nota = -2;
         for (Jogador j : jogadores) {
 
             Posicao posicao = posicoes.get(j);
 
             if (!posicao.isLinha()) {
 
-                double nota = j.getNotaGeral(posicao);
+                nota = j.getNotaGeral(posicao);
             }
             if (nota > maiorNota) {
                 goleiro = j;
@@ -83,5 +88,9 @@ public class Time {
         return new Escalacao(goleiro, linha, posicoes);
     }
 
+    public List<Jogador> getJogadores() {
+        return jogadores;
+    }
 
+    
 }
