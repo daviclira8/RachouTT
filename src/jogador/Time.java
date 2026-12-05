@@ -57,6 +57,18 @@ public class Time {
         return soma;
     }
 
+    public String getNome() {
+        return nome;
+    }
+
+    public List<Jogador> getJogadores() {
+        return List.copyOf(jogadores);
+    }
+
+    public Map<Jogador, Posicao> getPosicoes() {
+        return Map.copyOf(posicoes);
+    }
+
     public Escalacao sugerirEscalacao() {
 
         Jogador goleiro = null;
@@ -69,15 +81,18 @@ public class Time {
             Posicao posicao = posicoes.get(j);
 
             if (!posicao.isLinha()) {
-
                 double nota = j.getNotaGeral(posicao);
-            }
-            if (nota > maiorNota) {
-                goleiro = j;
-                maiorNota = nota;
-            }
-            else {
-            linha.add(j);
+                if (nota > maiorNota) {
+                    if (goleiro != null) {
+                        linha.add(goleiro);
+                    }
+                    goleiro = j;
+                    maiorNota = nota;
+                } else {
+                    linha.add(j);
+                }
+            } else {
+                linha.add(j);
             }
         }
         return new Escalacao(goleiro, linha, posicoes);
