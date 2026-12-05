@@ -6,7 +6,6 @@ import sorteio.SorteioInvalidoException;
 import fases.FaseDeGrupos;
 import fases.MataMata;
 import fases.Partida;
-import fases.PartidaEliminatoria;
 import jogador.JogadorNaoConfirmadoException;
 import jogador.Posicao;
 
