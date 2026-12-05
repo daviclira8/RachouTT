@@ -61,14 +61,13 @@ public class EstatisticaJogador {
 
     @Override
     public String toString() {
-        return "EstatisticaJogador{" +
-                "gols=" + gols +
-                ", assistencias=" + assistencias +
-                ", golsSofridos=" + golsSofridos +
-                ", vitorias=" + vitorias +
-                ", titulos=" + titulos +
-                ", partidasJogadas=" + partidasJogadas +
-                '}';
+        return "Estatistica:" +
+                "\ngols=" + gols +
+                "\nassistencias=" + assistencias +
+                "\ngolsSofridos=" + golsSofridos +
+                "\nvitorias=" + vitorias +
+                "\ntitulos=" + titulos +
+                "\npartidasJogadas=" + partidasJogadas + '\n';
     }
 
     public void addGols(int gols) {
