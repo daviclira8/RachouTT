@@ -8,12 +8,42 @@ import racha.RachaException;
 import java.util.ArrayList;
 public class Time {
     private String nome;
-    private final List<Jogador> jogadores;
+    private final List<Jogador> jogadores = new ArrayList<>();
     private final Map<Jogador, Posicao> posicoes;
+    private int pontos = 0;
+    private int vitorias = 0;
+    private int empates = 0;
+    private int golsPro = 0;
+    private int golsContra = 0;
+
+    public int getSaldo(){
+        return (this.golsPro - this.golsContra);
+    }
+
+    public String getNome(){
+        return this.nome;
+    }
+
+    public int getPontos(){
+        return this.pontos;
+    }
+
+    public double getNotaMedia() throws RachaException{
+        double nota = 0.0;
+        if(this.jogadores.isEmpty()) throw new RachaException("O time informado não possui nenhum jogador");
+        for(Jogador j : this.jogadores){
+            nota += j.getNotaGeral(j.getPosicao());
+        }
+        return nota/this.jogadores.size();
+    }
+
+    public List<Jogador> getJogadores() {
+        return jogadores;
+    }
+
     public Time(String nome){
         validarDados(nome);
         this.nome = nome;
-        this.jogadores = new ArrayList<>();
         this.posicoes = new HashMap<>();
     }
 
@@ -57,6 +87,7 @@ public class Time {
         }
         return goleiros;
     }
+
     public double getSomaNotas(){
         double soma = 0.0;
         for(Jogador j : jogadores){
@@ -80,26 +111,33 @@ public class Time {
 
             if (!posicao.isLinha()) {
 
-                nota = j.getNotaGeral(posicao);
+                double nota = j.getNotaGeral(posicao);
+
+                if (nota > maiorNota) {
+                    goleiro = j;
+                    maiorNota = nota;
+                }
+                else {
+                    linha.add(j);
+                }
             }
-            if (nota > maiorNota) {
-                goleiro = j;
-                maiorNota = nota;
-            }
-            else {
-            linha.add(j);
-            }
+
         }
         return new Escalacao(goleiro, linha, posicoes);
     }
 
-    public List<Jogador> getJogadores() {
-        return jogadores;
+    public void registrarJogo(int golsFeitos, int golsSofridos) {
+        if (golsFeitos < 0 || golsSofridos < 0) {
+            throw new RachaException("Gols não podem ser negativos.");
+        }
+        this.golsPro += golsFeitos;
+        this.golsContra += golsSofridos;
+        if (golsFeitos > golsSofridos) {
+            this.vitorias++;
+            this.pontos += 3;
+        } else if (golsFeitos == golsSofridos) {
+            this.empates++;
+            this.pontos += 1;
+        }
     }
-
-    public Posicao getPosicao(Jogador jogador) {
-        return posicoes.get(jogador);
-    }
-
-    
 }

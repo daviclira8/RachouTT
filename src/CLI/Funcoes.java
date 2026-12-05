@@ -1,6 +1,5 @@
 package CLI;
-import CLI.*;
-import java.math.BigDecimal;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -293,7 +292,7 @@ public class Funcoes {
                 Menus.menuJogador(sc, j, null);    
                 break;
             case 1:
-                j.setPosicao(PedidosInformacoes.pedirPosicao(sc));
+                j.trocarPosicao(PedidosInformacoes.pedirPosicao(sc));
                 break;
         }
 
