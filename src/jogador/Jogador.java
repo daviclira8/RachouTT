@@ -180,7 +180,7 @@ public class Jogador implements Pagavel, Avaliavel {
         return "Jogador{\n" +
                 "id=" + id +
                 "\nnome=" + nome +
-                "\nestatisticas=" + estatisticas +
+                "\nestatisticas=" + this.estatisticas.toString() +
                 "\nposicao=" + posicao +
                 "\n}";
     }

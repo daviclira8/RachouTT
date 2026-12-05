@@ -27,6 +27,11 @@ public class Time {
     public int getPontos(){
         return this.pontos;
     }
+
+    public List<Jogador> getJogadores() {
+        return jogadores;
+    }
+
     public Time(String nome){
         validarDados(nome);
         this.nome = nome;

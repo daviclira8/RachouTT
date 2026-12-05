@@ -1,5 +1,8 @@
 package jogador.estatisticas;
 
+import jogador.Jogador;
+import jogador.Posicao;
+
 /**
  * Armazena as estatísticas acumuladas de um jogador.
  */
@@ -61,8 +64,7 @@ public class EstatisticaJogador {
 
     @Override
     public String toString() {
-        return "Estatistica:" +
-                "\ngols=" + gols +
+        return  "\ngols=" + gols +
                 "\nassistencias=" + assistencias +
                 "\ngolsSofridos=" + golsSofridos +
                 "\nvitorias=" + vitorias +
@@ -82,7 +84,7 @@ public class EstatisticaJogador {
 
     public void addGolsSofridos(int golsSofridos) {
         this.validarNaoNegativo(golsSofridos, "Gols Sofridos"); //Pode lançar @IllegalArgumentException
-        this.golsSofridos = golsSofridos;
+        this.golsSofridos += golsSofridos;
     }
 
     public void addVitorias(int vitorias) {
@@ -100,7 +102,7 @@ public class EstatisticaJogador {
         this.partidasJogadas += partidasJogadas;
     }
 
-    public void registrarPartida(int gols, int assistencias, int golsSofridos, boolean venceu,boolean eraFinal){
+    public void registrarPartida(Jogador jogador, int gols, int assistencias, int golsSofridos, boolean venceu, boolean eraFinal){
         this.partidasJogadas++;
         this.addGols(gols);
         this.addAssistencias(assistencias);
@@ -112,6 +114,35 @@ public class EstatisticaJogador {
             }
         }
         else if(eraFinal) this.vices++;
+
+        jogador.addNota(calcularNotaPartida(gols, assistencias, golsSofridos, venceu, eraFinal, jogador.getPosicao()));
+        //Caso decida por somente sugerir a nota tem que apagar a linha acima e tirar o jogador dos parametros desse metodo
+    }
+
+    public double calcularNotaPartida(int gols, int assistencias, int golsSofridos,
+                                      boolean venceu, boolean eraFinal, Posicao posicao) {
+        double nota = 6.0;
+
+        double pesoGol, penalidadeGolSofrido, bonusSemSofrerGols;
+        switch (posicao) {
+            case goleiro:  pesoGol = 2.0; penalidadeGolSofrido = 0.5;  bonusSemSofrerGols = 3.0; break;
+            case zagueiro: pesoGol = 1.5; penalidadeGolSofrido = 0.4;  bonusSemSofrerGols = 2.0; break;
+            case meioCampo:pesoGol = 1.2; penalidadeGolSofrido = 0.15; bonusSemSofrerGols = 1.0; break;
+            default:       pesoGol = 1.0; penalidadeGolSofrido = 0.05; bonusSemSofrerGols = 0.8; break; // atacante
+        }
+
+        nota += gols * pesoGol;
+        nota += assistencias * 0.7;
+        nota -= golsSofridos * penalidadeGolSofrido;
+
+        if (golsSofridos == 0) nota += bonusSemSofrerGols;
+
+        if (venceu) {
+            nota += 0.5;
+            if (eraFinal) nota += 0.3;
+        }
+
+        return Math.max(3.0, Math.min(10.0, nota));
     }
 }
 
