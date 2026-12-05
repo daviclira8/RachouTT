@@ -20,6 +20,13 @@ public class Time {
         return (this.golsPro - this.golsContra);
     }
 
+    public String getNome(){
+        return this.nome;
+    }
+
+    public int getPontos(){
+        return this.pontos;
+    }
     public Time(String nome){
         validarDados(nome);
         this.nome = nome;
@@ -83,14 +90,16 @@ public class Time {
             if (!posicao.isLinha()) {
 
                 double nota = j.getNotaGeral(posicao);
+
+                if (nota > maiorNota) {
+                    goleiro = j;
+                    maiorNota = nota;
+                }
+                else {
+                    linha.add(j);
+                }
             }
-            if (nota > maiorNota) {
-                goleiro = j;
-                maiorNota = nota;
-            }
-            else {
-            linha.add(j);
-            }
+
         }
         return new Escalacao(goleiro, linha, posicoes);
     }

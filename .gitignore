@@ -4,3 +4,5 @@ token.txt
 .LCK*
 *.class
 GEMINI.md
+*.iml
+.idea
