@@ -5,6 +5,7 @@ import GUI.telas.MenuPrincipalPanel;
 import GUI.telas.RankPanel;
 import GUI.telas.RachasPanel;
 import jogador.JogadoresCadastrados;
+import racha.GerenciadorRachas;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -22,6 +23,7 @@ public class MainFrame extends JFrame { //Janela Principal do programa
     private final CardLayout layoutTelas;
     private final JPanel telas;
     private final JogadoresCadastrados jogadores;
+    private final GerenciadorRachas gerenciadorRachas;
 
     public MainFrame() {
         super("RachouTT");
@@ -29,6 +31,7 @@ public class MainFrame extends JFrame { //Janela Principal do programa
         layoutTelas = new CardLayout();
         telas = new JPanel(layoutTelas);
         jogadores = new JogadoresCadastrados();
+        gerenciadorRachas = new GerenciadorRachas(jogadores);
 
         MenuPrincipalPanel menuPrincipal = new MenuPrincipalPanel(
                 () -> mostrarTela(JOGADORES),
@@ -38,7 +41,7 @@ public class MainFrame extends JFrame { //Janela Principal do programa
 
         telas.add(menuPrincipal, INICIO);
         telas.add(new JogadoresPanel(() -> mostrarTela(INICIO), jogadores), JOGADORES);
-        telas.add(new RachasPanel(() -> mostrarTela(INICIO)), RACHAS);
+        telas.add(new RachasPanel(() -> mostrarTela(INICIO), gerenciadorRachas), RACHAS);
         telas.add(new RankPanel(() -> mostrarTela(INICIO)), RANK);
 
         setContentPane(telas);
