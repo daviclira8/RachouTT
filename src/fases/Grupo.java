@@ -13,7 +13,7 @@ public class Grupo {
     public Grupo(List<Time> times, byte id)throws IllegalArgumentException{
         if(times == null || times.isEmpty()) throw new IllegalArgumentException("Times não informados");
 
-        if (id <= 0) throw new IllegalArgumentException("Id do grupo deve ser maior que zero");
+        if (id < 1 || id > 12) throw new IllegalArgumentException("Id do grupo deve estar entre 1 e 12");
 
         this.times = times;
         this.id = id;
