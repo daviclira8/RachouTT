@@ -2,7 +2,7 @@ package racha;
 
 import jogador.Jogador;
 import jogador.Posicao;
-import jogador.JogadoresCadastradatos;
+import jogador.JogadoresCadastrados;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -14,9 +14,9 @@ public class GerenciadorRachas {
 
     private final List<Racha> rachas;
     private long proximoId;
-    private final List<JogadoresCadastradatos> cadastro;
+    private final JogadoresCadastrados cadastro;
     //Inicializa o gerenciador 
-    public GerenciadorRachas(JogadoresCadastradatos cadastro) {
+    public GerenciadorRachas(JogadoresCadastrados cadastro) {
         if(cadastro == null){
             throw new RachaException("Cadastro de jogadores inválidos");
         }
