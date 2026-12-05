@@ -83,7 +83,7 @@ public class EstatisticaJogador {
 
     public void addGolsSofridos(int golsSofridos) {
         this.validarNaoNegativo(golsSofridos, "Gols Sofridos"); //Pode lançar @IllegalArgumentException
-        this.golsSofridos = golsSofridos;
+        this.golsSofridos += golsSofridos;
     }
 
     public void addVitorias(int vitorias) {
@@ -102,10 +102,10 @@ public class EstatisticaJogador {
     }
 
     public void registrarPartida(int gols, int assistencias, int golsSofridos, boolean venceu,boolean eraFinal){
-        this.partidasJogadas++;
         this.addGols(gols);
         this.addAssistencias(assistencias);
         this.addGolsSofridos(golsSofridos);
+        this.partidasJogadas++;
         if(venceu){
             this.vitorias++;
             if(eraFinal){
