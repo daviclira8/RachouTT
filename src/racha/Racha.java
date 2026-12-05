@@ -204,7 +204,7 @@ public class Racha {
         throw new RachaException("Quantidade de classificados inválida.");
         }
 
-        FaseDeGrupos novaFase = new FaseDeGrupos(List.copyOf(times), timesPorGrupo, classificadosPorGrupo);
+        FaseDeGrupos novaFase = new FaseDeGrupos(List.copyOf(times), timesPorGrupo, classificadosPorGrupo, );
 
         novaFase.gerarPartidas();
 

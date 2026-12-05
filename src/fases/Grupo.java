@@ -2,8 +2,6 @@ package fases;
 
 
 import jogador.Time;
-import racha.TorneioInvalidoException;
-
 import java.util.ArrayList;
 import java.util.List;
 
