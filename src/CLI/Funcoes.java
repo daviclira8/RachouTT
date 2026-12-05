@@ -53,6 +53,45 @@ public class Funcoes {
             }
         }
     }
+    public static void exibirTime(Scanner sc, Time time){
+        System.out.println("=====Time " + time.getNome() + "=====");
+        List<Jogador> jogadores = time.getJogadores();
+        if (jogadores.isEmpty()) {
+            System.out.println("Não há jogadores neste time.");
+            return;
+        }
+
+        System.out.println("=====Jogadores=====");
+        for (Jogador jogador : jogadores) {
+            Posicao posicao = time.getPosicao(jogador);
+            System.out.println(
+                "Nome: " + jogador.getNome()
+                + " | Posição: " + (posicao == null ? "Não informada" : posicao)
+                + " | ID: " + jogador.getId()
+            );
+        }
+
+        while (true) {
+            long id = Leituras.lerLong(sc, "Digite o ID do jogador para acessar (0 para voltar): ");
+            if (id == 0) {
+                return;
+            }
+
+            Jogador jogadorSelecionado = null;
+            for (Jogador jogador : jogadores) {
+                if (jogador.getId() == id) {
+                    jogadorSelecionado = jogador;
+                    break;
+                }
+            }
+            if (jogadorSelecionado == null) {
+                System.out.println("Não há jogador com esse ID neste time.");
+                continue;
+            }
+            exibirJogador(jogadorSelecionado);
+        }
+    }
+
     public static void exibirRacha(Scanner sc, Racha r){
         System.out.println("=====Informações do Racha=====");
         System.out.println("Id: " + r.getId());
@@ -113,7 +152,7 @@ public class Funcoes {
             }
             if (opcao > 0 && opcao <= times.size()) {
                 Time time = times.get(opcao - 1);
-                exibirTime(time);
+                exibirTime(sc, time);
                 continue;
             }
 

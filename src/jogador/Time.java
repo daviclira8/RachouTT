@@ -97,5 +97,9 @@ public class Time {
         return jogadores;
     }
 
+    public Posicao getPosicao(Jogador jogador) {
+        return posicoes.get(jogador);
+    }
+
     
 }
