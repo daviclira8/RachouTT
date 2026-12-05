@@ -1,4 +1,5 @@
 package racha;
+import jogador.*;
 import jogador.Jogador;
 import jogador.Time;
 import sorteio.EstrategiaSorteio;
@@ -21,11 +22,11 @@ import java.util.Optional;
 import java.util.HashMap;
 
 public class Racha {
-    private Long id;
-    private LocalDate data;
-    private String local;
-    private BigDecimal custoTotal;
-    private int qtdTimes;
+    private Long id; //const
+    private LocalDate data; //const
+    private String local; //const
+    private BigDecimal custoTotal; //const
+    private int qtdTimes; //const
     private StatusRacha status;
     private Set<Jogador> confirmados;
     private Map<Jogador, Posicao> posicoesConfirmadas;
@@ -97,6 +98,10 @@ public class Racha {
     public Set<Jogador> getConfirmados(){
         return Set.copyOf(confirmados);
     }
+
+    public Map<Jogador, Posicao> getPosicoesConfirmadas(){
+        return Map.copyOf(posicoesConfirmadas);
+    }
     
     public List<Time> getTimes(){
         return List.copyOf(times);
@@ -117,9 +122,10 @@ public class Racha {
             throw new RachaException("O jogador já está confirmado");
         }
         posicoesConfirmadas.put(j, posicao);
+        j.setConfirmado(true);
     }
 
-    public void remmoverConfirmacao(Jogador j){
+    public void removerConfirmacao(Jogador j){
         if(j == null){
             throw new RachaException("Jogador nulo");
         }
@@ -131,6 +137,7 @@ public class Racha {
             throw new JogadorNaoConfirmadoException(j.getId(), "O jogador não está confirmado"); 
         }
         posicoesConfirmadas.remove(j);
+        j.setConfirmado(false);
     }
 
     public BigDecimal getCustoPorPessoa(){
@@ -169,7 +176,7 @@ public class Racha {
         return pagamentos;
     }
 
-    public void sortearTimes(EstrategiaSorteio e) {
+    public void sortearTimes(EstrategiaSorteio e, List<String> nomesTimes) {
         if (e == null) {
             throw new RachaException("Estratégia de sorteio inválida.");
         }
@@ -185,7 +192,7 @@ public class Racha {
         }
         
         
-        this.times = e.sortear(Map.copyOf(posicoesConfirmadas), qtdTimes);
+        this.times = e.sortear(Map.copyOf(posicoesConfirmadas), qtdTimes, nomesTimes);
 
         this.status = StatusRacha.TIMES_SORTEADOS;
     }

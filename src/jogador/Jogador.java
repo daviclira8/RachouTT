@@ -15,6 +15,7 @@ public class Jogador implements Pagavel, Avaliavel {
     private final List<Double> historicoNotasNaLinha = new ArrayList<>();
     private final EstatisticaJogador estatisticas;
     private Posicao posicao;
+    private boolean confirmado = false;
 
     public Jogador(long id, String nome, Posicao posicao, double notaInicial) throws CadastroInvalidoException{
         validarNomeEPosicao(nome, posicao);
@@ -183,5 +184,13 @@ public class Jogador implements Pagavel, Avaliavel {
                 "\nestatisticas=" + this.estatisticas.toString() +
                 "\nposicao=" + posicao +
                 "\n}";
+    }
+
+    public boolean isConfirmado() {
+        return confirmado;
+    }
+
+    public void setConfirmado(boolean confirmado) {
+        this.confirmado = confirmado;
     }
 }

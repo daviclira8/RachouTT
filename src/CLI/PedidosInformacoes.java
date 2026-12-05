@@ -1,5 +1,8 @@
 package CLI;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -12,9 +15,12 @@ import jogador.JogadoresCadastrados;
 import jogador.Posicao;
 import jogador.estatisticas.EstatisticaJogador;
 import jogador.estatisticas.NotaInvalidaException;
+import racha.GerenciadorRachas;
+import racha.Racha;
+import racha.RachaException;
 
 public class PedidosInformacoes {
-    public static void pedirCadastro(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirCadastro(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         int opcao = 0;
         boolean entradaValida = false;
         while (entradaValida != true) {
@@ -30,14 +36,14 @@ public class PedidosInformacoes {
         }
         switch (opcao) {
             case 0: 
-                pedirCadastroIniciante(sc, jc);    
+                pedirCadastroIniciante(sc, jc, gr);    
                 break;
             case 1:
-                pedirCadastroVeterano(sc, jc);
+                pedirCadastroVeterano(sc, jc, gr);
                 break;
         }
     }
-    public static void pedirCadastroVeterano(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirCadastroVeterano(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         boolean cadastroValido = false;
         while (cadastroValido != true) {
             try {
@@ -58,9 +64,9 @@ public class PedidosInformacoes {
                 System.out.println("Tente novamente.\n");
             }
         }
-        Menus.menuJogadores(sc, jc);
+        Menus.menuJogadores(sc, jc, gr);
     }
-    public static void pedirCadastroIniciante(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirCadastroIniciante(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         boolean cadastroValido = false;
         while (cadastroValido != true) {
             try {
@@ -74,7 +80,7 @@ public class PedidosInformacoes {
                 System.out.println("Tente novamente.\n");
             }
         }
-        Menus.menuJogadores(sc, jc);
+        Menus.menuJogadores(sc, jc, gr);
     }
     public static String pedirNome(Scanner sc){
         System.out.println("Nome do Jogador: ");
@@ -185,14 +191,77 @@ public class PedidosInformacoes {
         int partidasJogadas = Leituras.lerInteiroNaoNegativo(sc, "Numero de partidas jogadas: ");
         return new EstatisticaJogador(gols, assistencias, golsSofridos, vitorias, titulos, partidasJogadas);
     }
+    public static void pedirCriacaoRacha(Scanner sc, GerenciadorRachas gr, JogadoresCadastrados jc){
+        boolean rachaCriado = false;
+        while (!rachaCriado) {
+            try {
+                LocalDate data = pedirData(sc);
+                String local = pedirLocal(sc);
+                BigDecimal custoTotal = pedirCustoTotal(sc);
+                int qtdTimes = pedirQtdTimes(sc);
+                Racha racha = gr.criarRacha(data, local, custoTotal, qtdTimes);
+                System.out.println("Racha criado com sucesso. id: " + racha.getId() + " data: " + racha.getData());
+                rachaCriado = true;
+            } catch (RachaException e) {
+                System.out.println("ERRO: " + e.getMessage());
+                System.out.println("Tente novamente.\n");
+            }
+        }
+        Menus.menuGerenciamentoRacha(sc, gr, jc);
+    }
+    public static LocalDate pedirData(Scanner sc){
+        while (true) {
+            System.out.print("Data do racha (AAAA-MM-DD): ");
+            String entrada = sc.nextLine().trim();
+            try {
+                return LocalDate.parse(entrada);
+            } catch (DateTimeParseException e) {
+                System.out.println("Data inválida. Use o formato AAAA-MM-DD.");
+            }
+        }
+    }
+    public static String pedirLocal(Scanner sc){
+        while (true) {
+            System.out.print("Local do racha: ");
+            String local = sc.nextLine().trim();
+            if (!local.isEmpty()) {
+                return local;
+            }
+            System.out.println("Local inválido. Informe um local.");
+        }
+    }
+    public static BigDecimal pedirCustoTotal(Scanner sc){
+        while (true) {
+            System.out.print("Custo total do racha: ");
+            String entrada = sc.nextLine().trim().replace(',', '.');
+            try {
+                BigDecimal custoTotal = new BigDecimal(entrada);
+                if (custoTotal.signum() >= 0) {
+                    return custoTotal;
+                }
+                System.out.println("Custo inválido. Informe um valor não negativo.");
+            } catch (NumberFormatException e) {
+                System.out.println("Custo inválido. Informe um valor numérico.");
+            }
+        }
+    }
+    public static int pedirQtdTimes(Scanner sc){
+        while (true) {
+            int qtdTimes = Leituras.lerInteiro(sc, "Quantidade de times (mínimo 2): ");
+            if (qtdTimes >= 2) {
+                return qtdTimes;
+            }
+            System.out.println("Quantidade inválida. Informe pelo menos 2 times.");
+        }
+    }
     public static void pedirRemocao(Scanner sc, JogadoresCadastrados jc){
         long id = Leituras.lerLong(sc, "Digite o id do jogador a ser removido: ");
         jc.removerJogador(id);
     }
-    public static void pedirBusca(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirBusca(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         long id = Leituras.lerLong(sc, "Digite o id do jogador (0 para voltar): ");
         if (id == 0) {
-            Menus.menuJogadores(sc, jc);
+            Menus.menuJogadores(sc, jc, gr);
             return;
         }
 
@@ -214,24 +283,91 @@ public class PedidosInformacoes {
             }
             switch (opcao) {
                 case 0: 
-                    pedirBusca(sc, jc);   
+                    pedirBusca(sc, jc, gr);   
                     break;
                 case 1:
-                    Menus.menuJogador(sc, resultado.get(), jc);
+                    Menus.menuJogador(sc, resultado.get(), jc, gr);
                     break;
             }
 
         } else {
             System.out.println("Jogador não encontrado");
-            pedirBusca(sc, jc);
+            pedirBusca(sc, jc, gr);
         }
     }
-    public static void pedirLista(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirBuscaRacha(Scanner sc, GerenciadorRachas gr, JogadoresCadastrados jc){
+        long id = Leituras.lerLong(sc, "Digite o id do racha (0 para voltar): ");
+        if (id == 0) {
+            Menus.menuGerenciamentoRacha(sc, gr, jc);
+            return;
+        }
+
+        try {
+            Racha racha = gr.buscarRacha(id);
+            System.out.println("Racha encontrado id: " + racha.getId() + " data: " + racha.getData());
+
+            int opcao = 0;
+            boolean entradaValida = false;
+            while (entradaValida != true) {
+                try {
+                    System.out.println("Deseja acessá-lo? Sim(1) Não(0)");
+                    opcao = Leituras.lerOpcao(0, 1, sc);
+                    entradaValida = true;
+                } catch (OpcaoInvalidaException e) {
+                    System.out.println("ERRO: " + e.getMessage());
+                    System.out.println("Tente novamente.\n");
+                }
+            }
+            switch (opcao) {
+                case 0:
+                    pedirBuscaRacha(sc, gr, jc);
+                    break;
+                case 1:
+                    Menus.menuRacha(sc, racha, gr, jc);
+                    break;
+            }
+        } catch (RachaException e) {
+            System.out.println("ERRO: " + e.getMessage());
+            System.out.println("Tente novamente.\n");
+            pedirBuscaRacha(sc, gr, jc);
+        }
+    }
+    public static void pedirProximoRacha(Scanner sc, GerenciadorRachas gr, JogadoresCadastrados jc){
+        Optional<Racha> resultado = gr.getProximoRacha();
+        if (resultado.isEmpty()) {
+            System.out.println("Não há rachas futuros disponíveis.");
+            Menus.menuGerenciamentoRacha(sc, gr, jc);
+            return;
+        }
+
+        Racha racha = resultado.get();
+        System.out.println("Próximo racha: id: " + racha.getId() + " data: " + racha.getData());
+
+        int opcao = 0;
+        boolean entradaValida = false;
+        while (entradaValida != true) {
+            try {
+                System.out.println("Deseja acessá-lo? Sim(1) Não(0)");
+                opcao = Leituras.lerOpcao(0, 1, sc);
+                entradaValida = true;
+            } catch (OpcaoInvalidaException e) {
+                System.out.println("ERRO: " + e.getMessage());
+                System.out.println("Tente novamente.\n");
+            }
+        }
+
+        if (opcao == 1) {
+            Menus.menuRacha(sc, racha, gr, jc);
+        } else {
+            Menus.menuGerenciamentoRacha(sc, gr, jc);
+        }
+    }
+    public static void pedirLista(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         List<Jogador> jogadores = jc.listarJogadores();
         System.out.println("Jogadores cadastrados: ");
         if (jogadores.isEmpty()) {
             System.out.println("Não há jogadores cadastrados.");
-            Menus.menuJogadores(sc, jc);
+            Menus.menuJogadores(sc, jc, gr);
             return;
         }
 
@@ -243,15 +379,43 @@ public class PedidosInformacoes {
         while (true) {
             int opcao = Leituras.lerInteiro(sc, "Digite o número do jogador para acessar (0 para voltar): ");
             if (opcao == 0) {
-                Menus.menuJogadores(sc, jc);
+                Menus.menuJogadores(sc, jc, gr);
                 return;
             }
             if (opcao > 0 && opcao <= jogadores.size()) {
-                Menus.menuJogador(sc, jogadores.get(opcao - 1), jc);
+                Menus.menuJogador(sc, jogadores.get(opcao - 1), jc, gr);
                 return;
             }
             System.out.println("Opção inválida. Escolha um jogador listado ou 0 para voltar.");
         }
     }
+    
+    public static void pedirListaRachas(Scanner sc, GerenciadorRachas gr, JogadoresCadastrados jc){
+        List<Racha> rachas = gr.getRachas();
+        System.out.println("Rachas cadastrados: ");
+        if (rachas.isEmpty()) {
+            System.out.println("Não há rachas cadastrados.");
+            Menus.menuGerenciamentoRacha(sc, gr, jc);
+            return;
+        }
 
+        for (int i = 0; i < rachas.size(); i++) {
+            Racha racha = rachas.get(i);
+            System.out.println((i + 1) + " - id: " + racha.getId() + " data: " + racha.getData());
+        }
+
+        while (true) {
+            int opcao = Leituras.lerInteiro(sc, "Digite o número do racha para acessar (0 para voltar): ");
+            if (opcao == 0) {
+                Menus.menuGerenciamentoRacha(sc, gr, jc);
+                return;
+            }
+            if (opcao > 0 && opcao <= rachas.size()) {
+                Menus.menuRacha(sc, rachas.get(opcao - 1), gr, jc);
+                return;
+            }
+            System.out.println("Opção inválida. Escolha um racha listado ou 0 para voltar.");
+        }
+    }
+    
 }

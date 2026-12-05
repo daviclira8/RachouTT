@@ -7,7 +7,7 @@ import racha.RachaException;
 
 import java.util.ArrayList;
 public class Time {
-    private final String nome;
+    private String nome;
     private final List<Jogador> jogadores = new ArrayList<>();
     private final Map<Jogador, Posicao> posicoes;
     private int pontos = 0;
@@ -67,6 +67,15 @@ public class Time {
         posicoes.put(j, posicao);
     }
 
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        validarDados(nome);
+        this.nome = nome;
+    }
+
     public List<Jogador> getGoleiros(){
         List<Jogador> goleiros = new ArrayList<>();
 
@@ -95,7 +104,7 @@ public class Time {
         List<Jogador> linha = new ArrayList<>();
 
         double maiorNota = -1.0;
-
+        double nota = -2;
         for (Jogador j : jogadores) {
 
             Posicao posicao = posicoes.get(j);

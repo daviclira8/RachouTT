@@ -1,8 +1,11 @@
 package racha;
 
+import  jogador.*;
 import jogador.Jogador;
 import jogador.JogadoresCadastrados;
 import jogador.Posicao;
+import jogador.JogadoresCadastrados;
+
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -13,7 +16,7 @@ public class GerenciadorRachas {
 
     private final List<Racha> rachas;
     private long proximoId;
-    private final List<JogadoresCadastrados> cadastro;
+    private final JogadoresCadastrados cadastro;
     //Inicializa o gerenciador 
     public GerenciadorRachas(JogadoresCadastrados cadastro) {
         if(cadastro == null){
