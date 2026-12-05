@@ -29,7 +29,7 @@ public class SorteioAleatorio implements EstrategiaSorteio {
         List<Jogador> goleiros = new ArrayList<>();
 
         for(Jogador j : posicoesConfirmadas.keySet()){
-            if(posicao.isLinha()){
+            if(j.getPosicao().isLinha()){
                 jogadorLinha.add(j);
             } else{
                 goleiros.add(j);
