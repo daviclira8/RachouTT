@@ -21,3 +21,4 @@ public abstract class Fase {
         return List.copyOf(partidas);
     }
 }
+//
