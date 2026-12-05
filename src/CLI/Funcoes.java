@@ -15,6 +15,9 @@ import jogador.Time;
 import jogador.estatisticas.EstatisticaJogador;
 import racha.Racha;
 import racha.RachaException;
+import sorteio.EstrategiaSorteio;
+import sorteio.SorteioAleatorio;
+import sorteio.SorteioEquilibrado;
 
 public class Funcoes {
     public static void exibirJogador(Jogador j){
@@ -122,6 +125,114 @@ public class Funcoes {
             System.out.println("Opção inválida. Escolha um time ou jogador listado, ou 0 para voltar.");
         }
     }
+
+    public static void adicionarJogadorRacha(Scanner sc, Racha r, JogadoresCadastrados jc) {
+        List<Jogador> jogadores = jc.listarJogadores();
+        exibirJogadoresParaConfirmacao(jogadores);
+        if (jogadores.isEmpty()) {
+            return;
+        }
+
+        long id = Leituras.lerLong(sc, "Digite o ID do jogador para confirmar presença (0 para cancelar): ");
+        if (id == 0) {
+            return;
+        }
+
+        Jogador jogador = jc.buscarJogador(id).orElse(null);
+        if (jogador == null) {
+            System.out.println("Jogador não encontrado.");
+            return;
+        }
+
+        try {
+            r.confirmarPresenca(jogador, jogador.getPosicao());
+            System.out.println("Presença confirmada para " + jogador.getNome() + ".");
+        } catch (RachaException e) {
+            System.out.println("Não foi possível confirmar a presença: " + e.getMessage());
+        }
+    }
+
+    public static void removerJogadorRacha(Scanner sc, Racha r, JogadoresCadastrados jc) {
+        List<Jogador> jogadores = jc.listarJogadores();
+        exibirJogadoresParaConfirmacao(jogadores);
+        if (jogadores.isEmpty()) {
+            return;
+        }
+
+        long id = Leituras.lerLong(sc, "Digite o ID do jogador para remover a confirmação (0 para cancelar): ");
+        if (id == 0) {
+            return;
+        }
+
+        Jogador jogador = jc.buscarJogador(id).orElse(null);
+        if (jogador == null) {
+            System.out.println("Jogador não encontrado.");
+            return;
+        }
+
+        try {
+            r.removerConfirmacao(jogador);
+            System.out.println("Confirmação removida para " + jogador.getNome() + ".");
+        } catch (RachaException e) {
+            System.out.println("Não foi possível remover a confirmação: " + e.getMessage());
+        }
+    }
+
+    private static void exibirJogadoresParaConfirmacao(List<Jogador> jogadores) {
+        System.out.println("=====Jogadores cadastrados=====");
+        if (jogadores.isEmpty()) {
+            System.out.println("Não há jogadores cadastrados.");
+            return;
+        }
+
+        List<Jogador> jogadoresOrdenados = new ArrayList<>(jogadores);
+        jogadoresOrdenados.sort(Comparator.comparingLong(Jogador::getId));
+        for (Jogador jogador : jogadoresOrdenados) {
+            System.out.println(
+                "Nome: " + jogador.getNome()
+                + " | Posição: " + (jogador.getPosicao() == null ? "Não informada" : jogador.getPosicao())
+                + " | ID: " + jogador.getId()
+                + " | Confirmado: " + (jogador.isConfirmado() ? "Sim" : "Não")
+            );
+        }
+    }
+
+    public static void criarTimesRacha(Scanner sc, Racha r) {
+        List<String> nomesTimes = new ArrayList<>();
+        for (int i = 1; i <= r.getQtdTimes(); i++) {
+            String nome;
+            do {
+                System.out.print("Digite o nome do time " + i + ": ");
+                nome = sc.nextLine().trim();
+                if (nome.isEmpty()) {
+                    System.out.println("O nome do time não pode ficar vazio.");
+                }
+            } while (nome.isEmpty());
+            nomesTimes.add(nome);
+        }
+
+        System.out.println("Método de sorteio:");
+        System.out.println("1 - Equilibrado");
+        System.out.println("2 - Aleatório");
+        int metodo;
+        do {
+            metodo = Leituras.lerInteiro(sc, "Escolha o método (1 ou 2): ");
+            if (metodo != 1 && metodo != 2) {
+                System.out.println("Opção inválida. Escolha 1 ou 2.");
+            }
+        } while (metodo != 1 && metodo != 2);
+
+        EstrategiaSorteio estrategia = metodo == 1
+                ? new SorteioEquilibrado()
+                : new SorteioAleatorio();
+        try {
+            r.sortearTimes(estrategia, nomesTimes);
+            System.out.println("Times criados e sorteados com sucesso.");
+        } catch (RachaException e) {
+            System.out.println("Não foi possível criar os times: " + e.getMessage());
+        }
+    }
+
     public static void editarJogador(Scanner sc, Jogador j, JogadoresCadastrados jc){
         System.out.println("=====Edição=====");
         int opcao = 0;

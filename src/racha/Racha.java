@@ -123,6 +123,7 @@ public class Racha {
             throw new RachaException("O jogador já está confirmado");
         }
         posicoesConfirmadas.put(j, posicao);
+        j.setConfirmado(true);
     }
 
     public void removerConfirmacao(Jogador j){
@@ -137,6 +138,7 @@ public class Racha {
             throw new JogadorNaoConfirmadoException(j.getId(), "O jogador não está confirmado"); 
         }
         posicoesConfirmadas.remove(j);
+        j.setConfirmado(false);
     }
 
     public BigDecimal getCustoPorPessoa(){
@@ -175,7 +177,7 @@ public class Racha {
         return pagamentos;
     }
 
-    public void sortearTimes(EstrategiaSorteio e) {
+    public void sortearTimes(EstrategiaSorteio e, List<String> nomesTimes) {
         if (e == null) {
             throw new RachaException("Estratégia de sorteio inválida.");
         }
@@ -191,7 +193,7 @@ public class Racha {
         }
         
         
-        this.times = e.sortear(Map.copyOf(posicoesConfirmadas), qtdTimes);
+        this.times = e.sortear(Map.copyOf(posicoesConfirmadas), qtdTimes, nomesTimes);
 
         this.status = StatusRacha.TIMES_SORTEADOS;
     }

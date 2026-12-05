@@ -20,7 +20,7 @@ import racha.Racha;
 import racha.RachaException;
 
 public class PedidosInformacoes {
-    public static void pedirCadastro(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirCadastro(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         int opcao = 0;
         boolean entradaValida = false;
         while (entradaValida != true) {
@@ -36,14 +36,14 @@ public class PedidosInformacoes {
         }
         switch (opcao) {
             case 0: 
-                pedirCadastroIniciante(sc, jc);    
+                pedirCadastroIniciante(sc, jc, gr);    
                 break;
             case 1:
-                pedirCadastroVeterano(sc, jc);
+                pedirCadastroVeterano(sc, jc, gr);
                 break;
         }
     }
-    public static void pedirCadastroVeterano(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirCadastroVeterano(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         boolean cadastroValido = false;
         while (cadastroValido != true) {
             try {
@@ -64,9 +64,9 @@ public class PedidosInformacoes {
                 System.out.println("Tente novamente.\n");
             }
         }
-        Menus.menuJogadores(sc, jc);
+        Menus.menuJogadores(sc, jc, gr);
     }
-    public static void pedirCadastroIniciante(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirCadastroIniciante(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         boolean cadastroValido = false;
         while (cadastroValido != true) {
             try {
@@ -80,7 +80,7 @@ public class PedidosInformacoes {
                 System.out.println("Tente novamente.\n");
             }
         }
-        Menus.menuJogadores(sc, jc);
+        Menus.menuJogadores(sc, jc, gr);
     }
     public static String pedirNome(Scanner sc){
         System.out.println("Nome do Jogador: ");
@@ -258,10 +258,10 @@ public class PedidosInformacoes {
         long id = Leituras.lerLong(sc, "Digite o id do jogador a ser removido: ");
         jc.removerJogador(id);
     }
-    public static void pedirBusca(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirBusca(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         long id = Leituras.lerLong(sc, "Digite o id do jogador (0 para voltar): ");
         if (id == 0) {
-            Menus.menuJogadores(sc, jc);
+            Menus.menuJogadores(sc, jc, gr);
             return;
         }
 
@@ -283,16 +283,16 @@ public class PedidosInformacoes {
             }
             switch (opcao) {
                 case 0: 
-                    pedirBusca(sc, jc);   
+                    pedirBusca(sc, jc, gr);   
                     break;
                 case 1:
-                    Menus.menuJogador(sc, resultado.get(), jc);
+                    Menus.menuJogador(sc, resultado.get(), jc, gr);
                     break;
             }
 
         } else {
             System.out.println("Jogador não encontrado");
-            pedirBusca(sc, jc);
+            pedirBusca(sc, jc, gr);
         }
     }
     public static void pedirBuscaRacha(Scanner sc, GerenciadorRachas gr, JogadoresCadastrados jc){
@@ -362,12 +362,12 @@ public class PedidosInformacoes {
             Menus.menuGerenciamentoRacha(sc, gr, jc);
         }
     }
-    public static void pedirLista(Scanner sc, JogadoresCadastrados jc){
+    public static void pedirLista(Scanner sc, JogadoresCadastrados jc, GerenciadorRachas gr){
         List<Jogador> jogadores = jc.listarJogadores();
         System.out.println("Jogadores cadastrados: ");
         if (jogadores.isEmpty()) {
             System.out.println("Não há jogadores cadastrados.");
-            Menus.menuJogadores(sc, jc);
+            Menus.menuJogadores(sc, jc, gr);
             return;
         }
 
@@ -379,11 +379,11 @@ public class PedidosInformacoes {
         while (true) {
             int opcao = Leituras.lerInteiro(sc, "Digite o número do jogador para acessar (0 para voltar): ");
             if (opcao == 0) {
-                Menus.menuJogadores(sc, jc);
+                Menus.menuJogadores(sc, jc, gr);
                 return;
             }
             if (opcao > 0 && opcao <= jogadores.size()) {
-                Menus.menuJogador(sc, jogadores.get(opcao - 1), jc);
+                Menus.menuJogador(sc, jogadores.get(opcao - 1), jc, gr);
                 return;
             }
             System.out.println("Opção inválida. Escolha um jogador listado ou 0 para voltar.");
