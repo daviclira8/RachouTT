@@ -177,10 +177,6 @@ public class Racha {
         return pagamentos;
     }
 
-    public void sortearTimes(EstrategiaSorteio e) {
-        sortearTimes(e, null);
-    }
-
     public void sortearTimes(EstrategiaSorteio e, List<String> nomesTimes) {
         if (e == null) {
             throw new RachaException("Estratégia de sorteio inválida.");
@@ -197,9 +193,7 @@ public class Racha {
         }
         
         
-        this.times = nomesTimes == null
-                ? e.sortear(Map.copyOf(posicoesConfirmadas), qtdTimes)
-                : e.sortear(Map.copyOf(posicoesConfirmadas), qtdTimes, nomesTimes);
+        this.times = e.sortear(Map.copyOf(posicoesConfirmadas), qtdTimes, nomesTimes);
 
         this.status = StatusRacha.TIMES_SORTEADOS;
     }
