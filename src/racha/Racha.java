@@ -7,7 +7,6 @@ import sorteio.SorteioInvalidoException;
 import fases.FaseDeGrupos;
 import fases.MataMata;
 import fases.Partida;
-import fases.PartidaEliminatoria;
 import jogador.JogadorNaoConfirmadoException;
 import jogador.Posicao;
 
@@ -212,7 +211,7 @@ public class Racha {
         throw new RachaException("Quantidade de classificados inválida.");
         }
 
-        FaseDeGrupos novaFase = new FaseDeGrupos(List.copyOf(times), timesPorGrupo, classificadosPorGrupo);
+        FaseDeGrupos novaFase = new FaseDeGrupos(List.copyOf(times), timesPorGrupo, classificadosPorGrupo, );
 
         novaFase.gerarPartidas();
 

@@ -3,7 +3,7 @@ package jogador.estatisticas;
 import jogador.Jogador;
 
 import java.util.Comparator;
-import java.util.function.ToIntFunction;
+import java.util.function.ToDoubleFunction;
 
 public enum TipoEstatistica {
     Titulo(j -> j.getEstatisticas().getTitulos(), true),
@@ -13,20 +13,20 @@ public enum TipoEstatistica {
     MenosGolsSofridos(j -> j.getEstatisticas().getGolsSofridos(), false),
     MaiorNotaGeral(j -> (int)j.getNotaGeral(j.getPosicao()), true);
 
-    private final ToIntFunction<Jogador> extrator;
+    private final ToDoubleFunction<Jogador> leitorDeValor;
     private final boolean maiorEhMelhor;
 
-    TipoEstatistica(ToIntFunction<Jogador> extrator, boolean maiorEhMelhor) {
-        this.extrator = extrator;
+    TipoEstatistica(ToDoubleFunction<Jogador> extrator, boolean maiorEhMelhor) {
+        this.leitorDeValor = extrator;
         this.maiorEhMelhor = maiorEhMelhor;
     }
 
     public int valorDe(Jogador jogador) {
-        return extrator.applyAsInt(jogador);
+        return leitorDeValor.applyAsDouble(jogador);
     }
 
     public Comparator<Jogador> comparador() {
-        Comparator<Jogador> crescente = Comparator.comparingInt(extrator);
+        Comparator<Jogador> crescente = Comparator.comparingDouble(leitorDeValor);
         return maiorEhMelhor ? crescente.reversed() : crescente;
     }
 }
