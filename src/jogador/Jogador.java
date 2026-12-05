@@ -184,8 +184,4 @@ public class Jogador implements Pagavel, Avaliavel {
                 "\nposicao=" + posicao +
                 "\n}";
     }
-
-    public void setPosicao(Posicao posicao) {
-        this.posicao = posicao;
-    }
 }

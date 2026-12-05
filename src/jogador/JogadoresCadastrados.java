@@ -22,7 +22,7 @@ public class JogadoresCadastrados {
         }
 
         String nomeLimpo = nome.trim();
-        if (!nomeLimpo.matches("\\p{L}+")) {
+        if (!nomeLimpo.matches("\\p{L}+( \\p{L}+)*")) {
             throw new CadastroInvalidoException("Nome");
         }
 
