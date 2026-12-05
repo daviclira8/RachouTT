@@ -24,6 +24,10 @@ public class SorteioAleatorio implements EstrategiaSorteio {
     public List<Time> sortear(Map<Jogador, Posicao> posicoesConfirmadas, int qtdTimes) {
         List<Time> times = new ArrayList<>();
         validarDados(posicoesConfirmadas, qtdTimes);
+
+        for (int i = 1; i <= qtdTimes; i++) {
+            times.add(new Time("Time " + i));
+        }
         
         List<Jogador> jogadorLinha = new ArrayList<>();
         List<Jogador> goleiros = new ArrayList<>();

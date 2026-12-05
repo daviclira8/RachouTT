@@ -7,7 +7,7 @@ import racha.RachaException;
 
 import java.util.ArrayList;
 public class Time {
-    private final String nome;
+    private String nome;
     private final List<Jogador> jogadores;
     private final Map<Jogador, Posicao> posicoes;
     public Time(String nome){
@@ -39,6 +39,11 @@ public class Time {
 
     public String getNome() {
         return nome;
+    }
+
+    public void setNome(String nome) {
+        validarDados(nome);
+        this.nome = nome;
     }
 
     public List<Jogador> getGoleiros(){
