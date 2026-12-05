@@ -1,5 +1,5 @@
 package CLI;
-import CLI.*;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -65,7 +65,7 @@ public class Funcoes {
                 Menus.menuJogador(sc, j, null);    
                 break;
             case 1:
-                j.setPosicao(PedidosInformacoes.pedirPosicao(sc));
+                j.trocarPosicao(PedidosInformacoes.pedirPosicao(sc));
                 break;
         }
 
