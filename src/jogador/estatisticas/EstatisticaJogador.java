@@ -5,13 +5,13 @@ package jogador.estatisticas;
  */
 public class EstatisticaJogador {
 
-    private int gols;
-    private int assistencias;
-    private int golsSofridos;
-    private int vitorias;
-    private int titulos;
-    private int vices;
-    private int partidasJogadas;
+    private int gols = 0;
+    private int assistencias = 0;
+    private int golsSofridos = 0;
+    private int vitorias = 0;
+    private int titulos = 0;
+    private int vices = 0;
+    private int partidasJogadas = 0;
 
     public EstatisticaJogador() {
     }
