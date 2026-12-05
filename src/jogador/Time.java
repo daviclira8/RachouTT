@@ -8,7 +8,7 @@ import racha.RachaException;
 import java.util.ArrayList;
 public class Time {
     private final String nome;
-    private final List<Jogador> jogadores;
+    private final List<Jogador> jogadores = new ArrayList<>();
     private final Map<Jogador, Posicao> posicoes;
     private int pontos = 0;
     private int vitorias = 0;
@@ -28,6 +28,15 @@ public class Time {
         return this.pontos;
     }
 
+    public double getNotaMedia() throws RachaException{
+        double nota = 0.0;
+        if(this.jogadores.isEmpty()) throw new RachaException("O time informado não possui nenhum jogador");
+        for(Jogador j : this.jogadores){
+            nota += j.getNotaGeral(j.getPosicao());
+        }
+        return nota/this.jogadores.size();
+    }
+
     public List<Jogador> getJogadores() {
         return jogadores;
     }
@@ -35,7 +44,6 @@ public class Time {
     public Time(String nome){
         validarDados(nome);
         this.nome = nome;
-        this.jogadores = new ArrayList<>();
         this.posicoes = new HashMap<>();
     }
 
