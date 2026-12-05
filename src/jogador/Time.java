@@ -10,6 +10,16 @@ public class Time {
     private final String nome;
     private final List<Jogador> jogadores;
     private final Map<Jogador, Posicao> posicoes;
+    private int pontos = 0;
+    private int vitorias = 0;
+    private int empates = 0;
+    private int golsPro = 0;
+    private int golsContra = 0;
+
+    public int getSaldo(){
+        return (this.golsPro - this.golsContra);
+    }
+
     public Time(String nome){
         validarDados(nome);
         this.nome = nome;
@@ -36,6 +46,7 @@ public class Time {
         jogadores.add(j);
         posicoes.put(j, posicao);
     }
+
     public List<Jogador> getGoleiros(){
         List<Jogador> goleiros = new ArrayList<>();
 
@@ -47,6 +58,7 @@ public class Time {
         }
         return goleiros;
     }
+
     public double getSomaNotas(){
         double soma = 0.0;
         for(Jogador j : jogadores){
@@ -83,5 +95,18 @@ public class Time {
         return new Escalacao(goleiro, linha, posicoes);
     }
 
-
+    public void registrarJogo(int golsFeitos, int golsSofridos) {
+        if (golsFeitos < 0 || golsSofridos < 0) {
+            throw new RachaException("Gols não podem ser negativos.");
+        }
+        this.golsPro += golsFeitos;
+        this.golsContra += golsSofridos;
+        if (golsFeitos > golsSofridos) {
+            this.vitorias++;
+            this.pontos += 3;
+        } else if (golsFeitos == golsSofridos) {
+            this.empates++;
+            this.pontos += 1;
+        }
+    }
 }
