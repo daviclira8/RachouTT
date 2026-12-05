@@ -2,12 +2,16 @@ package fases;
 
 
 import jogador.Time;
+import racha.TorneioInvalidoException;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class Grupo {
 
     private final List<Time> times;
     private final byte id;
+    private final List<Partida> partidas = new ArrayList<>();
     //id é para diferenciar os grupos mais facilmente, o ideal é diferenciar com numeros inteiros pequenos(ex: 1, 2, 3,...)
 
     public Grupo(List<Time> times, byte id)throws IllegalArgumentException{
@@ -25,5 +29,11 @@ public class Grupo {
 
     public byte getId() {
         return id;
+    }
+
+    public void addPartidas(Partida partida) throws IllegalArgumentException{
+        if(partida == null) throw new IllegalArgumentException("Alguma partida deve ser instanciada");
+
+        this.partidas.add(partida);
     }
 }
