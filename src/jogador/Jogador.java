@@ -101,7 +101,7 @@ public class Jogador implements Pagavel, Avaliavel {
 
     public static void validarNota(double nota) throws NotaInvalidaException{
         if(!Double.isFinite(nota) || nota < 0.0 || nota > 10.0){
-            throw new NotaInvalidaException(nota, "Não valida");
+            throw new NotaInvalidaException(nota);
         }
     }
 
