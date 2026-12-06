@@ -11,7 +11,7 @@ public enum TipoEstatistica {
     GolsMarcados(j -> j.getEstatisticas().getGols(), true),
     Assistencias(j -> j.getEstatisticas().getAssistencias(), true),
     MenosGolsSofridos(j -> j.getEstatisticas().getGolsSofridos(), false),
-    MaiorNotaGeral(j -> (int)j.getNotaGeral(j.getPosicao()), true);
+    MaiorNotaGeral(j -> j.getNotaGeral(j.getPosicao()), true);
 
     private final ToDoubleFunction<Jogador> leitorDeValor;
     private final boolean maiorEhMelhor;

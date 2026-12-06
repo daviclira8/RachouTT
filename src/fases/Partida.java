@@ -38,8 +38,8 @@ public class Partida {
 
 
     public Partida(Time timeA, Time timeB, boolean ehFinal) throws IllegalArgumentException{
-        this.id = this.contadorID;
-        this.contadorID++;
+        this.id = Partida.contadorID;
+        Partida.contadorID++;
 
         if(timeA == null || timeB == null){
             throw new IllegalArgumentException("Times inseridos Inválidos");

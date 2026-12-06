@@ -1,10 +1,8 @@
 package racha;
 
-import  jogador.*;
 import jogador.Jogador;
 import jogador.JogadoresCadastrados;
 import jogador.Posicao;
-import jogador.JogadoresCadastrados;
 
 import java.util.List;
 import java.util.ArrayList;

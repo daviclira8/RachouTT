@@ -26,6 +26,9 @@ import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.function.Consumer;
 
 public class JogadoresPanel extends JPanel {
     private static final long serialVersionUID = 1L;
@@ -34,6 +37,7 @@ public class JogadoresPanel extends JPanel {
     private static final Color AMARELO = new Color(244, 202, 66);
 
     private final JogadoresCadastrados jogadores;
+    private final Consumer<Jogador> abrirJogador;
     private final JTextField campoNome = new JTextField(18);
     private final JTextField campoNotaInicial = new JTextField(8);
     private final ButtonGroup grupoPosicoes = new ButtonGroup();
@@ -56,9 +60,11 @@ public class JogadoresPanel extends JPanel {
         }
     };
 
-    public JogadoresPanel(Runnable voltar, JogadoresCadastrados jogadores) {
+    public JogadoresPanel(Runnable voltar, JogadoresCadastrados jogadores,
+                          Consumer<Jogador> abrirJogador) {
         super(new BorderLayout(0, 20));
         this.jogadores = jogadores;
+        this.abrirJogador = abrirJogador;
         setBackground(FUNDO);
         setBorder(BorderFactory.createEmptyBorder(24, 30, 24, 30));
 
@@ -156,6 +162,20 @@ public class JogadoresPanel extends JPanel {
 
         JTable tabela = new JTable(modeloTabela);
         tabela.setFillsViewportHeight(true);
+        tabela.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evento) {
+                int linha = tabela.rowAtPoint(evento.getPoint());
+                if (linha < 0) {
+                    return;
+                }
+                long id = ((Number) tabela.getValueAt(linha, 2)).longValue();
+                Jogador jogador = jogadores.buscarJogador(id).orElseThrow(
+                        () -> new IllegalStateException("O jogador selecionado não está mais cadastrado.")
+                );
+                abrirJogador.accept(jogador);
+            }
+        });
         painel.add(new JScrollPane(tabela), BorderLayout.CENTER);
         return painel;
     }
@@ -355,6 +375,16 @@ public class JogadoresPanel extends JPanel {
                 .forEach(jogador -> modeloTabela.addRow(new Object[]{
                         jogador.getNome(), nomePosicao(jogador.getPosicao()), jogador.getId()
                 }));
+    }
+
+    public void atualizarJogador(Jogador jogador) {
+        for (int linha = 0; linha < modeloTabela.getRowCount(); linha++) {
+            long id = ((Number) modeloTabela.getValueAt(linha, 2)).longValue();
+            if (id == jogador.getId()) {
+                modeloTabela.setValueAt(nomePosicao(jogador.getPosicao()), linha, 1);
+                return;
+            }
+        }
     }
 
     private String nomePosicao(Posicao posicao) {

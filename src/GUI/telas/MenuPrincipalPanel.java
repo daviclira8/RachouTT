@@ -63,7 +63,8 @@ public class MenuPrincipalPanel extends JPanel {
         conteudo.add(Box.createVerticalStrut(10));
 
         JTextArea descricao = new JTextArea(
-                "Adicione aqui a descrição do programa. Este espaço fica reservado para apresentar o RachouTT."
+                "Organize seus rachas do início ao fim: cadastre jogadores, monte e sorteie times, "
+                        + "acompanhe partidas e consulte estatísticas e rankings."
         );
         descricao.setFont(new Font("SansSerif", Font.PLAIN, 14));
         descricao.setForeground(TEXTO_SECUNDARIO);
