@@ -6,6 +6,9 @@ import jogador.Time;
 import racha.TorneioInvalidoException;
 
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class Partida {
 
@@ -17,6 +20,21 @@ public class Partida {
     private int golsB;
     private boolean encerrada = false;
     private boolean ehFinal;
+    private final Map<Jogador, DesempenhoJogador> desempenhos = new LinkedHashMap<>();
+
+    private static class DesempenhoJogador {
+        private final int gols;
+        private final int assistencias;
+        private final int golsSofridos;
+        private final Time time;
+
+        private DesempenhoJogador(int gols, int assistencias, int golsSofridos, Time time) {
+            this.gols = gols;
+            this.assistencias = assistencias;
+            this.golsSofridos = golsSofridos;
+            this.time = time;
+        }
+    }
 
 
     public Partida(Time timeA, Time timeB, boolean ehFinal) throws IllegalArgumentException{
@@ -47,6 +65,19 @@ public class Partida {
         return timeB;
     }
 
+    public int getGolsA() {
+        return golsA;
+    }
+
+    public int getGolsB() {
+        return golsB;
+    }
+
+    public OptionalInt getGolsDoJogador(Jogador jogador) {
+        DesempenhoJogador desempenho = desempenhos.get(jogador);
+        return desempenho == null ? OptionalInt.empty() : OptionalInt.of(desempenho.gols);
+    }
+
     public boolean isEncerrada() {
         return encerrada;
     }
@@ -70,26 +101,17 @@ public class Partida {
 
         if(gols < 0 || assistencias < 0 || golsSofridos < 0) throw new IllegalArgumentException("Estatísticas inseridas negativas");
 
-        boolean pertence = timeA.getJogadores().contains(jogador) || timeB.getJogadores().contains(jogador);
-        if (!pertence) {
-            throw new TorneioInvalidoException("Jogador não pertence a nenhum dos times da partida");
-        }
-
-        //Cabe à classe de interface perceber se o desempenho do jogador for instanciado mais de uma vez para a mesma partida
-        //recomendo uma grande lista com o nome de todos os jogadores do jogo odne o usuario digita as estatisticas de cada com com base no seu nome
-        //dessa maneira fica mais fácil essa verificação
-
-        boolean venceu;
-        if (time.equals(this.timeA)) {
-            venceu = golsA > golsB;
-        } else if (time.equals(this.timeB)) {
-            venceu = golsB > golsA;
-        } else {
-            venceu = false;
+        if (time == null || (!time.equals(timeA) && !time.equals(timeB))) {
             throw new TorneioInvalidoException("Time não participa da partida.");
         }
+        if (!time.getJogadores().contains(jogador)) {
+            throw new TorneioInvalidoException("Jogador não pertence ao time informado.");
+        }
+        if (desempenhos.containsKey(jogador)) {
+            throw new TorneioInvalidoException("O desempenho deste jogador já foi registrado.");
+        }
 
-        jogador.getEstatisticas().registrarPartida(jogador, gols, assistencias, golsSofridos, venceu, this.ehFinal);
+        desempenhos.put(jogador, new DesempenhoJogador(gols, assistencias, golsSofridos, time));
     }
 
     public void registrarResultado(int golsA, int golsB) throws CadastroInvalidoException, TorneioInvalidoException{
@@ -99,10 +121,30 @@ public class Partida {
         if (golsA < 0 || golsB < 0) {
             throw new CadastroInvalidoException("Gols");
         }
+
+        int jogadoresNaPartida = timeA.getJogadores().size() + timeB.getJogadores().size();
+        if (desempenhos.size() != jogadoresNaPartida) {
+            throw new TorneioInvalidoException("Registre o desempenho de todos os jogadores antes do resultado.");
+        }
+
         this.golsA = golsA;
         this.golsB = golsB;
+        timeA.registrarJogo(golsA, golsB);
+        timeB.registrarJogo(golsB, golsA);
+
+        for (Map.Entry<Jogador, DesempenhoJogador> entrada : desempenhos.entrySet()) {
+            DesempenhoJogador desempenho = entrada.getValue();
+            boolean venceu = desempenho.time.equals(timeA) ? golsA > golsB : golsB > golsA;
+            entrada.getKey().getEstatisticas().registrarPartida(
+                    entrada.getKey(),
+                    desempenho.gols,
+                    desempenho.assistencias,
+                    desempenho.golsSofridos,
+                    venceu,
+                    ehFinal);
+        }
+
         this.encerrada = true;
-        //note que o desempenho de todos os jogadores da partida deve ser instanciado antes de registrar o resultado da partida.
     }
 
 }

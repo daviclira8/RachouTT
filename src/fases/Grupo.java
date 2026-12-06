@@ -25,6 +25,10 @@ public class Grupo {
         return times;
     }
 
+    public List<Partida> getPartidas() {
+        return List.copyOf(partidas);
+    }
+
     public byte getId() {
         return id;
     }

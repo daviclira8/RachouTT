@@ -20,10 +20,6 @@ public class Time {
         return (this.golsPro - this.golsContra);
     }
 
-    public String getNome(){
-        return this.nome;
-    }
-
     public int getPontos(){
         return this.pontos;
     }
@@ -39,6 +35,10 @@ public class Time {
 
     public List<Jogador> getJogadores() {
         return jogadores;
+    }
+
+    public Posicao getPosicao(Jogador jogador) {
+        return posicoes.get(jogador);
     }
 
     public Time(String nome){
@@ -111,7 +111,7 @@ public class Time {
 
             if (!posicao.isLinha()) {
 
-                double nota = j.getNotaGeral(posicao);
+                nota = j.getNotaGeral(posicao);
 
                 if (nota > maiorNota) {
                     goleiro = j;

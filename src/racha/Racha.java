@@ -107,6 +107,14 @@ public class Racha {
         return List.copyOf(times);
     }
 
+    public Optional<FaseDeGrupos> getFaseDeGrupos() {
+        return Optional.ofNullable(faseDeGrupos);
+    }
+
+    public Optional<MataMata> getFaseEliminatoria() {
+        return Optional.ofNullable(faseEliminatoria);
+    }
+
     public void confirmarPresenca(Jogador j, Posicao posicao){
         if(j == null){
             throw new RachaException("Jogador nulo");
@@ -197,21 +205,29 @@ public class Racha {
         this.status = StatusRacha.TIMES_SORTEADOS;
     }
 
-    public void iniciarFaseDeGrupos(int timesPorGrupo, int classificadosPorGrupo) {
+    public void iniciarFaseDeGrupos(int timesPorGrupo, int classificadosPorGrupo, boolean turnoEReturno) {
 
         if (status != StatusRacha.TIMES_SORTEADOS) {
             throw new RachaException("Os times precisam ser sorteados primeiro.");
         }
 
-        if (timesPorGrupo < 2 || timesPorGrupo > times.size()) {
+        if (timesPorGrupo < 2 || timesPorGrupo > times.size()
+                || times.size() % timesPorGrupo != 0
+                || times.size() / timesPorGrupo > 12) {
             throw new RachaException("Quantidade de times por grupo inválida.");
         }
 
         if (classificadosPorGrupo < 1 || classificadosPorGrupo > timesPorGrupo) {
-        throw new RachaException("Quantidade de classificados inválida.");
+            throw new RachaException("Quantidade de classificados inválida.");
         }
 
-        FaseDeGrupos novaFase = new FaseDeGrupos(List.copyOf(times), timesPorGrupo, classificadosPorGrupo, );
+        int totalClassificados = (times.size() / timesPorGrupo) * classificadosPorGrupo;
+        if ((totalClassificados & (totalClassificados - 1)) != 0) {
+            throw new RachaException("O total de classificados deve ser uma potência de 2 para formar o mata-mata.");
+        }
+
+        FaseDeGrupos novaFase = new FaseDeGrupos(
+                List.copyOf(times), timesPorGrupo, classificadosPorGrupo, turnoEReturno);
 
         novaFase.gerarPartidas();
 

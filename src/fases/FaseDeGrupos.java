@@ -33,19 +33,28 @@ public class FaseDeGrupos extends Fase{
         List<Time> ordenados = new ArrayList<>(times);
         ordenados.sort(Comparator.comparingDouble(Time::getNotaMedia).reversed());
 
-        this.grupos = new ArrayList<>(qtdGrupos);
+        List<List<Time>> timesDosGrupos = new ArrayList<>(qtdGrupos);
         for (int g = 0; g < qtdGrupos; g++) {
-            this.grupos.add(new Grupo(new ArrayList<>(timesPorGrupo), (byte) (g + 1)));
+            timesDosGrupos.add(new ArrayList<>(timesPorGrupo));
         }
 
         for (int i = 0; i < qtdGrupos * timesPorGrupo; i++) {
             int rodada = i / qtdGrupos;
             int posicao = i % qtdGrupos;
             int g = rodada % 2 == 0 ? posicao : qtdGrupos - 1 - posicao;
-            this.grupos.get(g).getTimes().add(ordenados.get(i));
+            timesDosGrupos.get(g).add(ordenados.get(i));
+        }
+
+        this.grupos = new ArrayList<>(qtdGrupos);
+        for (int g = 0; g < qtdGrupos; g++) {
+            this.grupos.add(new Grupo(timesDosGrupos.get(g), (byte) (g + 1)));
         }
 
         ordenados = null; //limpa a lista temporária da memória
+    }
+
+    public List<Grupo> getGrupos() {
+        return List.copyOf(grupos);
     }
 
     @Override
@@ -59,9 +68,13 @@ public class FaseDeGrupos extends Fase{
                     Time a = times.get(i);
                     Time b = times.get(j);
 
-                    grupo.addPartidas(new Partida(a, b, false));        // turno
+                    Partida partida = new Partida(a, b, false);
+                    grupo.addPartidas(partida);
+                    addPartida(partida);
                     if (this.turnoEReturno) {
-                        grupo.addPartidas(new Partida(b, a, false));    // returno (mando invertido)
+                        Partida partidaReturno = new Partida(b, a, false);
+                        grupo.addPartidas(partidaReturno);
+                        addPartida(partidaReturno);
                     }
                 }
             }

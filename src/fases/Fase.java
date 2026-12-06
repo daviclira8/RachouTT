@@ -11,6 +11,10 @@ abstract class Fase {
 
     public abstract List<Time>  getClassificados();
 
+    protected void addPartida(Partida partida) {
+        partidas.add(partida);
+    }
+
     public boolean isConcluida(){
         return !partidas.isEmpty() && partidas.stream().allMatch(Partida::isEncerrada);
     }
