@@ -56,7 +56,7 @@ public class Jogador implements Pagavel, Avaliavel, Serializable {
     }
 
     private void validarNomeEPosicao(String nome, Posicao posicao) throws CadastroInvalidoException {
-        if(nome == null || !nome.matches("\\p{L}+")){
+        if (nome == null || !nome.matches("\\p{L}+( \\p{L}+)*")) {
             throw new CadastroInvalidoException("Nome");
         }
         if (posicao == null){
