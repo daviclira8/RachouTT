@@ -1,5 +1,6 @@
 package jogador;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,7 +9,9 @@ import java.util.Optional;
 
 import jogador.estatisticas.EstatisticaJogador;
 
-public class JogadoresCadastrados {
+public class JogadoresCadastrados implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     //note que somente uma classe dessas deve ser instanciada por cliente
     //cada cliente deve possuir seu próprio Mapa
     //Futuramente essa classe possuirá o feat de conexão com um banco de dados

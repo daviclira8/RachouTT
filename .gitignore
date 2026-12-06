@@ -3,6 +3,7 @@ token.txt
 .lck*
 .LCK*
 *.class
+rachoutt.ser
 GEMINI.md
 *.iml
 .idea

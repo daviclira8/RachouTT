@@ -1,4 +1,5 @@
 package jogador;
+import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -6,7 +7,9 @@ import java.util.HashMap;
 import racha.RachaException;
 
 import java.util.ArrayList;
-public class Time {
+public class Time implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String nome;
     private final List<Jogador> jogadores = new ArrayList<>();
     private final Map<Jogador, Posicao> posicoes;

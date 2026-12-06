@@ -3,12 +3,14 @@ package fases;
 import jogador.Time;
 import racha.TorneioInvalidoException;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 public class MataMata extends Fase {
+    private static final long serialVersionUID = 1L;
 
     private final List<Partida> partidas;
     private List<Time> participantesAtuais;

@@ -3,11 +3,13 @@ package jogador;
 import jogador.estatisticas.EstatisticaJogador;
 import jogador.estatisticas.NotaInvalidaException;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class Jogador implements Pagavel, Avaliavel {
+public class Jogador implements Pagavel, Avaliavel, Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final long id;
     private final String nome;

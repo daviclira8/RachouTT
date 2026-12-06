@@ -1,9 +1,11 @@
 package fases;
 import jogador.Time;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-abstract class Fase {
+abstract class Fase implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final List<Partida> partidas = new ArrayList<>();
 

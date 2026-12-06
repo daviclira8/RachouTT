@@ -9,6 +9,7 @@ import fases.Partida;
 import jogador.JogadorNaoConfirmadoException;
 import jogador.Posicao;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.math.BigDecimal;
 import java.util.Set;
@@ -20,7 +21,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.HashMap;
 
-public class Racha {
+public class Racha implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private Long id; //const
     private LocalDate data; //const
     private String local; //const
