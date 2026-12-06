@@ -21,7 +21,7 @@ public enum TipoEstatistica {
         this.maiorEhMelhor = maiorEhMelhor;
     }
 
-    public int valorDe(Jogador jogador) {
+    public double valorDe(Jogador jogador) {
         return leitorDeValor.applyAsDouble(jogador);
     }
 

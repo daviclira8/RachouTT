@@ -29,7 +29,7 @@ public class LiderEstatistica {
         return jogadores.stream().findFirst();
     }
 
-    public int valorDe(Jogador jogador) {
+    public double valorDe(Jogador jogador) {
         return tipoEstatistica.valorDe(jogador);
     }
 }
