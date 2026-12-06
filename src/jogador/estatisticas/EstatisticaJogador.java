@@ -3,10 +3,14 @@ package jogador.estatisticas;
 import jogador.Jogador;
 import jogador.Posicao;
 
+import java.io.Serializable;
+
 /**
  * Armazena as estatísticas acumuladas de um jogador.
  */
-public class EstatisticaJogador {
+public class EstatisticaJogador implements Serializable {
+    private static final long serialVersionUID = 1L;
+
 
     private int gols = 0;
     private int assistencias = 0;

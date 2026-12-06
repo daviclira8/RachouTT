@@ -14,6 +14,7 @@ import jogador.JogadoresCadastrados;
 import fases.Partida;
 import racha.GerenciadorRachas;
 import racha.Racha;
+import persistencia.EstadoAplicacao;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -44,13 +45,13 @@ public class MainFrame extends JFrame { //Janela Principal do programa
     private JogadorDetalhePanel jogadorDetalhePanel;
     private RankPanel rankPanel;
 
-    public MainFrame() {
+    public MainFrame(EstadoAplicacao estado) {
         super("RachouTT");
 
         layoutTelas = new CardLayout();
         telas = new JPanel(layoutTelas);
-        jogadores = new JogadoresCadastrados();
-        gerenciadorRachas = new GerenciadorRachas(jogadores);
+        jogadores = estado.getJogadores();
+        gerenciadorRachas = estado.getGerenciadorRachas();
         rankPanel = new RankPanel(
                 () -> mostrarTela(INICIO),
                 jogadores,

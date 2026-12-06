@@ -5,12 +5,16 @@ import jogador.Jogador;
 import jogador.Time;
 import racha.TorneioInvalidoException;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class Partida {
+public class Partida implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private static long contadorID = 1;
     private final Long id;
@@ -22,7 +26,9 @@ public class Partida {
     private boolean ehFinal;
     private final Map<Jogador, DesempenhoJogador> desempenhos = new LinkedHashMap<>();
 
-    private static class DesempenhoJogador {
+    private static class DesempenhoJogador implements Serializable {
+        private static final long serialVersionUID = 1L;
+
         private final int gols;
         private final int assistencias;
         private final int golsSofridos;
@@ -36,6 +42,9 @@ public class Partida {
         }
     }
 
+    public static void reiniciarContadorID() {
+        contadorID = 1;
+    }
 
     public Partida(Time timeA, Time timeB, boolean ehFinal) throws IllegalArgumentException{
         this.id = Partida.contadorID;
@@ -51,6 +60,11 @@ public class Partida {
         this.timeA = timeA;
         this.timeB = timeB;
         this.ehFinal = ehFinal;
+    }
+
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        contadorID = Math.max(contadorID, id + 1);
     }
 
     public Long getId() {

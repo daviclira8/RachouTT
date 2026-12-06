@@ -4,13 +4,15 @@ import jogador.Jogador;
 import jogador.JogadoresCadastrados;
 import jogador.Posicao;
 
+import java.io.Serializable;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.time.LocalDate;
 import java.math.BigDecimal;
 
-public class GerenciadorRachas {
+public class GerenciadorRachas implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final List<Racha> rachas;
     private long proximoId;
