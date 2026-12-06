@@ -1,7 +1,6 @@
 package GUI.telas;
 
 import GUI.Dialogos;
-import jogador.JogadoresCadastrados;
 import racha.GerenciadorRachas;
 import racha.Racha;
 
@@ -26,6 +25,9 @@ import java.time.format.DateTimeParseException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.function.Consumer;
 
 public class RachasPanel extends JPanel {
     private static final long serialVersionUID = 1L;
@@ -50,14 +52,14 @@ public class RachasPanel extends JPanel {
         }
     };
 
-    public RachasPanel(Runnable voltar, GerenciadorRachas gerenciadorRachas) {
+    public RachasPanel(Runnable voltar, GerenciadorRachas gerenciadorRachas, Consumer<Racha> abrirRacha) {
         super(new BorderLayout(0, 20));
         this.gerenciadorRachas = gerenciadorRachas;
         setBackground(FUNDO);
         setBorder(BorderFactory.createEmptyBorder(24, 30, 24, 30));
 
         add(criarCabecalho(voltar), BorderLayout.NORTH);
-        add(criarConteudo(), BorderLayout.CENTER);
+        add(criarConteudo(abrirRacha), BorderLayout.CENTER);
         atualizarTabela(gerenciadorRachas.getRachas());
     }
 
@@ -75,11 +77,11 @@ public class RachasPanel extends JPanel {
         return cabecalho;
     }
 
-    private JSplitPane criarConteudo() {
+    private JSplitPane criarConteudo(Consumer<Racha> abrirRacha) {
         JSplitPane divisao = new JSplitPane(
                 JSplitPane.HORIZONTAL_SPLIT,
                 criarPainelCadastro(),
-                criarPainelListagem()
+                criarPainelListagem(abrirRacha)
         );
         divisao.setResizeWeight(0.42);
         divisao.setBorder(null);
@@ -113,7 +115,7 @@ public class RachasPanel extends JPanel {
         return painel;
     }
 
-    private JPanel criarPainelListagem() {
+    private JPanel criarPainelListagem(Consumer<Racha> abrirRacha) {
         JPanel painel = criarCartao(new BorderLayout(0, 12));
         JPanel topo = new JPanel(new BorderLayout(8, 8));
         topo.setOpaque(false);
@@ -140,6 +142,16 @@ public class RachasPanel extends JPanel {
 
         JTable tabela = new JTable(modeloTabela);
         tabela.setFillsViewportHeight(true);
+        tabela.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evento) {
+                int linha = tabela.rowAtPoint(evento.getPoint());
+                if (linha >= 0) {
+                    long id = ((Number) tabela.getValueAt(linha, 0)).longValue();
+                    abrirRacha.accept(gerenciadorRachas.buscarRacha(id));
+                }
+            }
+        });
         painel.add(new JScrollPane(tabela), BorderLayout.CENTER);
         return painel;
     }

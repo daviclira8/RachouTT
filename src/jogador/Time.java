@@ -24,6 +24,14 @@ public class Time {
         return this.pontos;
     }
 
+    public int getVitorias() {
+        return this.vitorias;
+    }
+
+    public int getEmpates() {
+        return this.empates;
+    }
+
     public double getNotaMedia() throws RachaException{
         double nota = 0.0;
         if(this.jogadores.isEmpty()) throw new RachaException("O time informado não possui nenhum jogador");

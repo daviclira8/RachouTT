@@ -1,5 +1,4 @@
 package racha;
-import jogador.*;
 import jogador.Jogador;
 import jogador.Time;
 import sorteio.EstrategiaSorteio;

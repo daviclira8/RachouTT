@@ -1,5 +1,4 @@
 package CLI;
-import CLI.*;
 import java.util.Scanner;
 
 import exceptions.OpcaoInvalidaException;
