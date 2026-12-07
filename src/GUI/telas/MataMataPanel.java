@@ -228,6 +228,9 @@ public class MataMataPanel extends JPanel {
                 String placar = partida.isEncerrada()
                         ? partida.getGolsA() + " x " + partida.getGolsB()
                         : "Não registrado";
+                if (partida.getVencedorPenaltis().isPresent()) {
+                    placar += " (pênaltis: " + partida.getVencedorPenaltis().get().getNome() + ")";
+                }
                 modeloPartidas.addRow(new Object[]{
                         nomeEtapa(partida, fase),
                         partida.getId(),

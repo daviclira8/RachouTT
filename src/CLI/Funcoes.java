@@ -428,7 +428,11 @@ public class Funcoes {
 
             while (true) {
                 try {
-                    partida.registrarResultado(golsA, golsB);
+                    Time vencedorPenaltis = null;
+                    if (partida.isMataMata() && golsA == golsB) {
+                        vencedorPenaltis = pedirVencedorPenaltis(sc, timeA, timeB);
+                    }
+                    partida.registrarResultado(golsA, golsB, vencedorPenaltis);
                     break;
                 } catch (GolsSofridosIncompativeisException erro) {
                     System.out.println("Desempenho inválido: " + erro.getMessage());
@@ -439,10 +443,27 @@ public class Funcoes {
             }
             System.out.println(
                     "Placar final: " + timeA.getNome() + " " + golsA
-                            + " x " + golsB + " " + timeB.getNome());
+                            + " x " + golsB + " " + timeB.getNome()
+                            + (partida.getVencedorPenaltis().isPresent()
+                            ? " (pênaltis: " + partida.getVencedorPenaltis().get().getNome() + ")"
+                            : ""));
         } catch (RachaException | IllegalArgumentException e) {
             System.out.println("Não foi possível registrar a partida: " + e.getMessage());
         }
+    }
+
+    private static Time pedirVencedorPenaltis(Scanner sc, Time timeA, Time timeB) {
+        System.out.println("A partida terminou empatada. Quem venceu nos pênaltis?");
+        System.out.println("1 - " + timeA.getNome());
+        System.out.println("2 - " + timeB.getNome());
+        int escolha;
+        do {
+            escolha = Leituras.lerInteiro(sc, "Escolha o time vencedor: ");
+            if (escolha != 1 && escolha != 2) {
+                System.out.println("Opção inválida. Escolha 1 ou 2.");
+            }
+        } while (escolha != 1 && escolha != 2);
+        return escolha == 1 ? timeA : timeB;
     }
 
     private static int registrarDesempenhosTime(Scanner sc, Partida partida, Time time) {
@@ -486,9 +507,13 @@ public class Funcoes {
         Time timeB = partida.getTimeB();
         System.out.println("=====Partida " + partida.getId() + "=====");
         if (partida.isEncerrada()) {
+            String vencedorPenaltis = partida.getVencedorPenaltis()
+                    .map(vencedor -> " (pênaltis: " + vencedor.getNome() + ")")
+                    .orElse("");
             System.out.println(
                     "Placar: " + timeA.getNome() + " " + partida.getGolsA()
-                            + " x " + partida.getGolsB() + " " + timeB.getNome());
+                            + " x " + partida.getGolsB() + " " + timeB.getNome()
+                            + vencedorPenaltis);
         } else {
             System.out.println("Placar: ainda não registrado");
         }

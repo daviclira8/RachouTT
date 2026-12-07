@@ -197,7 +197,11 @@ public class PartidaPanel extends JPanel {
         titulo.setText("Partida #" + partida.getId());
         grupo.setText(nomeGrupo);
         estado.setText(partida.isEncerrada() ? "Encerrada" : "Em andamento");
-        placar.setText(calcularGols(partida.getTimeA()) + " x " + calcularGols(partida.getTimeB()));
+        String textoPlacar = calcularGols(partida.getTimeA()) + " x " + calcularGols(partida.getTimeB());
+        if (partida.getVencedorPenaltis().isPresent()) {
+            textoPlacar += " (pênaltis: " + partida.getVencedorPenaltis().get().getNome() + ")";
+        }
+        placar.setText(textoPlacar);
         atualizarGolsPorJogador();
         atualizarTabela();
     }
@@ -337,16 +341,28 @@ public class PartidaPanel extends JPanel {
                 ? partida.getTimeA()
                 : partida.getTimeB();
         try {
-            Math.addExact(calcularGols(time), gols);
+            boolean todosDemaisDesempenhosRegistrados = todosDesempenhosRegistradosExceto(jogador);
+            int golsA = calcularGolsAposDesempenho(partida.getTimeA(), jogador, gols, corrigindo);
+            int golsB = calcularGolsAposDesempenho(partida.getTimeB(), jogador, gols, corrigindo);
+            Time vencedorPenaltis = null;
+            if (todosDemaisDesempenhosRegistrados && partida.isMataMata() && golsA == golsB) {
+                vencedorPenaltis = pedirVencedorPenaltis();
+                if (vencedorPenaltis == null) {
+                    atualizarTela();
+                    return;
+                }
+            }
+
             if (corrigindo) {
                 partida.corrigirDesempenhoPartidaJogador(jogador, gols, assistencias, golsSofridos, time);
             } else {
                 partida.registrarDesempenhoPartidaJogador(jogador, gols, assistencias, golsSofridos, time);
             }
-            if (todosDesempenhosRegistrados()) {
+            if (todosDemaisDesempenhosRegistrados) {
                 partida.registrarResultado(
-                        calcularGols(partida.getTimeA()),
-                        calcularGols(partida.getTimeB())
+                        golsA,
+                        golsB,
+                        vencedorPenaltis
                 );
             }
             atualizarTela();
@@ -355,6 +371,38 @@ public class PartidaPanel extends JPanel {
             Dialogos.mostrarErro(this, erro);
             atualizarTela();
         }
+    }
+
+    private int calcularGolsAposDesempenho(Time time, Jogador jogador, int gols, boolean corrigindo) {
+        int total = calcularGols(time);
+        if (corrigindo) {
+            total -= partida.getGolsDoJogador(jogador).orElseThrow();
+        }
+        if (time.getJogadores().contains(jogador)) {
+            return Math.addExact(total, gols);
+        }
+        return total;
+    }
+
+    private Time pedirVencedorPenaltis() {
+        Object[] opcoes = {partida.getTimeA().getNome(), partida.getTimeB().getNome()};
+        int escolha = JOptionPane.showOptionDialog(
+                this,
+                "A partida terminou empatada. Qual time venceu nos pênaltis?",
+                "Desempate por pênaltis",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                opcoes,
+                opcoes[0]
+        );
+        if (escolha == 0) {
+            return partida.getTimeA();
+        }
+        if (escolha == 1) {
+            return partida.getTimeB();
+        }
+        return null;
     }
 
     private Integer pedirEstatistica(Jogador jogador, String estatistica) {
@@ -384,14 +432,14 @@ public class PartidaPanel extends JPanel {
         }
     }
 
-    private boolean todosDesempenhosRegistrados() {
+    private boolean todosDesempenhosRegistradosExceto(Jogador jogadorIgnorado) {
         for (Jogador jogador : partida.getTimeA().getJogadores()) {
-            if (!partida.getGolsDoJogador(jogador).isPresent()) {
+            if (!jogador.equals(jogadorIgnorado) && !partida.getGolsDoJogador(jogador).isPresent()) {
                 return false;
             }
         }
         for (Jogador jogador : partida.getTimeB().getJogadores()) {
-            if (!partida.getGolsDoJogador(jogador).isPresent()) {
+            if (!jogador.equals(jogadorIgnorado) && !partida.getGolsDoJogador(jogador).isPresent()) {
                 return false;
             }
         }

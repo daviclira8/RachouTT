@@ -25,6 +25,8 @@ public class Partida implements Serializable {
     private int golsB;
     private boolean encerrada = false;
     private boolean ehFinal;
+    private boolean ehMataMata;
+    private Time vencedorPenaltis;
     private final Map<Jogador, DesempenhoJogador> desempenhos = new LinkedHashMap<>();
 
     private static class DesempenhoJogador implements Serializable {
@@ -48,6 +50,11 @@ public class Partida implements Serializable {
     }
 
     public Partida(Time timeA, Time timeB, boolean ehFinal) throws IllegalArgumentException{
+        this(timeA, timeB, ehFinal, false);
+    }
+
+    public Partida(Time timeA, Time timeB, boolean ehFinal, boolean ehMataMata)
+            throws IllegalArgumentException {
         this.id = Partida.contadorID;
         Partida.contadorID++;
 
@@ -61,6 +68,7 @@ public class Partida implements Serializable {
         this.timeA = timeA;
         this.timeB = timeB;
         this.ehFinal = ehFinal;
+        this.ehMataMata = ehMataMata;
     }
 
     private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
@@ -101,9 +109,24 @@ public class Partida implements Serializable {
         return ehFinal;
     }
 
+    public boolean isMataMata() {
+        return ehMataMata;
+    }
+
+    void marcarComoMataMata() {
+        ehMataMata = true;
+    }
+
+    public Optional<Time> getVencedorPenaltis() {
+        return Optional.ofNullable(vencedorPenaltis);
+    }
+
     public Optional<Time> getVencedor() {
-        if (!encerrada || golsA == golsB) {
+        if (!encerrada) {
             return Optional.empty();
+        }
+        if (golsA == golsB) {
+            return getVencedorPenaltis();
         }
         return Optional.of(golsA > golsB ? timeA : timeB);
     }
@@ -147,6 +170,11 @@ public class Partida implements Serializable {
     }
 
     public void registrarResultado(int golsA, int golsB) throws CadastroInvalidoException, TorneioInvalidoException{
+        registrarResultado(golsA, golsB, null);
+    }
+
+    public void registrarResultado(int golsA, int golsB, Time vencedorPenaltis)
+            throws CadastroInvalidoException, TorneioInvalidoException {
         if (encerrada) {
             throw new TorneioInvalidoException("Não é possível alterar uma partida encerrada");
         }
@@ -160,15 +188,30 @@ public class Partida implements Serializable {
         }
 
         validarGolsSofridos(golsA, golsB);
+        if (golsA == golsB && ehMataMata) {
+            if (vencedorPenaltis == null
+                    || (!vencedorPenaltis.equals(timeA) && !vencedorPenaltis.equals(timeB))) {
+                throw new TorneioInvalidoException(
+                        "Informe qual time venceu nos pênaltis para encerrar o mata-mata."
+                );
+            }
+        } else if (vencedorPenaltis != null) {
+            throw new TorneioInvalidoException(
+                    "O vencedor nos pênaltis só pode ser informado em um empate do mata-mata."
+            );
+        }
 
         this.golsA = golsA;
         this.golsB = golsB;
+        this.vencedorPenaltis = vencedorPenaltis;
         timeA.registrarJogo(golsA, golsB);
         timeB.registrarJogo(golsB, golsA);
 
         for (Map.Entry<Jogador, DesempenhoJogador> entrada : desempenhos.entrySet()) {
             DesempenhoJogador desempenho = entrada.getValue();
-            boolean venceu = desempenho.time.equals(timeA) ? golsA > golsB : golsB > golsA;
+            boolean venceu = desempenho.time.equals(timeA)
+                    ? golsA > golsB || (vencedorPenaltis != null && vencedorPenaltis.equals(timeA))
+                    : golsB > golsA || (vencedorPenaltis != null && vencedorPenaltis.equals(timeB));
             entrada.getKey().getEstatisticas().registrarPartida(
                     entrada.getKey(),
                     desempenho.gols,
