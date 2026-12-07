@@ -3,6 +3,8 @@ package fases;
 import jogador.Time;
 import racha.TorneioInvalidoException;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,6 +20,15 @@ public class MataMata extends Fase {
     private int rodadaAtual;
     private int inicioRodadaAtual;
     private int fimRodadaAtual;
+
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        if (partidas != null) {
+            for (Partida partida : partidas) {
+                partida.marcarComoMataMata();
+            }
+        }
+    }
 
     public MataMata(List<Time> classificados) {
         if (classificados == null || classificados.size() < 2
@@ -47,7 +58,7 @@ public class MataMata extends Fase {
         boolean ehFinal = participantes.size() == 2;
 
         for (int i = 0; i < participantes.size(); i += 2) {
-            partidas.add(new Partida(participantes.get(i), participantes.get(i + 1), ehFinal));
+            partidas.add(new Partida(participantes.get(i), participantes.get(i + 1), ehFinal, true));
         }
 
         this.fimRodadaAtual = partidas.size();
