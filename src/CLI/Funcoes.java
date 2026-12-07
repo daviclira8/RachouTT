@@ -21,6 +21,7 @@ import jogador.Time;
 import jogador.estatisticas.EstatisticaJogador;
 import jogador.estatisticas.LiderEstatistica;
 import jogador.estatisticas.TipoEstatistica;
+import racha.GolsSofridosIncompativeisException;
 import racha.Racha;
 import racha.RachaException;
 import racha.StatusRacha;
@@ -425,7 +426,17 @@ public class Funcoes {
             int golsA = registrarDesempenhosTime(sc, partida, timeA);
             int golsB = registrarDesempenhosTime(sc, partida, timeB);
 
-            partida.registrarResultado(golsA, golsB);
+            while (true) {
+                try {
+                    partida.registrarResultado(golsA, golsB);
+                    break;
+                } catch (GolsSofridosIncompativeisException erro) {
+                    System.out.println("Desempenho inválido: " + erro.getMessage());
+                    System.out.println("Corrija os desempenhos dos jogadores para continuar.");
+                    golsA = corrigirDesempenhosTime(sc, partida, timeA);
+                    golsB = corrigirDesempenhosTime(sc, partida, timeB);
+                }
+            }
             System.out.println(
                     "Placar final: " + timeA.getNome() + " " + golsA
                             + " x " + golsB + " " + timeB.getNome());
@@ -435,6 +446,14 @@ public class Funcoes {
     }
 
     private static int registrarDesempenhosTime(Scanner sc, Partida partida, Time time) {
+        return registrarDesempenhosTime(sc, partida, time, false);
+    }
+
+    private static int corrigirDesempenhosTime(Scanner sc, Partida partida, Time time) {
+        return registrarDesempenhosTime(sc, partida, time, true);
+    }
+
+    private static int registrarDesempenhosTime(Scanner sc, Partida partida, Time time, boolean corrigindo) {
         System.out.println("=====Desempenho dos jogadores do " + time.getNome() + "=====");
         int golsTime = 0;
 
@@ -444,8 +463,13 @@ public class Funcoes {
             int assistencias = Leituras.lerInteiroNaoNegativo(sc, "Assistências: ");
             int golsSofridos = Leituras.lerInteiroNaoNegativo(sc, "Gols sofridos: ");
 
-            partida.registrarDesempenhoPartidaJogador(
-                    jogador, gols, assistencias, golsSofridos, time);
+            if (corrigindo) {
+                partida.corrigirDesempenhoPartidaJogador(
+                        jogador, gols, assistencias, golsSofridos, time);
+            } else {
+                partida.registrarDesempenhoPartidaJogador(
+                        jogador, gols, assistencias, golsSofridos, time);
+            }
             golsTime += gols;
         }
 

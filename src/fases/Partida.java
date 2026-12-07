@@ -3,6 +3,7 @@ package fases;
 import jogador.CadastroInvalidoException;
 import jogador.Jogador;
 import jogador.Time;
+import racha.GolsSofridosIncompativeisException;
 import racha.TorneioInvalidoException;
 
 import java.io.IOException;
@@ -109,6 +110,28 @@ public class Partida implements Serializable {
 
     public void registrarDesempenhoPartidaJogador(Jogador jogador, int gols, int assistencias, int golsSofridos, Time time)
             throws CadastroInvalidoException, IllegalArgumentException, TorneioInvalidoException{
+        validarDesempenho(jogador, gols, assistencias, golsSofridos, time);
+
+        if (desempenhos.containsKey(jogador)) {
+            throw new TorneioInvalidoException("O desempenho deste jogador já foi registrado.");
+        }
+
+        desempenhos.put(jogador, new DesempenhoJogador(gols, assistencias, golsSofridos, time));
+    }
+
+    public void corrigirDesempenhoPartidaJogador(Jogador jogador, int gols, int assistencias,
+                                                  int golsSofridos, Time time)
+            throws CadastroInvalidoException, IllegalArgumentException, TorneioInvalidoException {
+        validarDesempenho(jogador, gols, assistencias, golsSofridos, time);
+
+        if (!desempenhos.containsKey(jogador)) {
+            throw new TorneioInvalidoException("O desempenho deste jogador ainda não foi registrado.");
+        }
+
+        desempenhos.put(jogador, new DesempenhoJogador(gols, assistencias, golsSofridos, time));
+    }
+
+    private void validarDesempenho(Jogador jogador, int gols, int assistencias, int golsSofridos, Time time) {
         if(jogador == null) throw new CadastroInvalidoException("Jogador");
 
         if (encerrada) throw new TorneioInvalidoException("Não é possível registrar desempenho em partida encerrada");
@@ -121,11 +144,6 @@ public class Partida implements Serializable {
         if (!time.getJogadores().contains(jogador)) {
             throw new TorneioInvalidoException("Jogador não pertence ao time informado.");
         }
-        if (desempenhos.containsKey(jogador)) {
-            throw new TorneioInvalidoException("O desempenho deste jogador já foi registrado.");
-        }
-
-        desempenhos.put(jogador, new DesempenhoJogador(gols, assistencias, golsSofridos, time));
     }
 
     public void registrarResultado(int golsA, int golsB) throws CadastroInvalidoException, TorneioInvalidoException{
@@ -140,6 +158,8 @@ public class Partida implements Serializable {
         if (desempenhos.size() != jogadoresNaPartida) {
             throw new TorneioInvalidoException("Registre o desempenho de todos os jogadores antes do resultado.");
         }
+
+        validarGolsSofridos(golsA, golsB);
 
         this.golsA = golsA;
         this.golsB = golsB;
@@ -159,6 +179,33 @@ public class Partida implements Serializable {
         }
 
         this.encerrada = true;
+    }
+
+    private void validarGolsSofridos(long golsA, long golsB) {
+        long golsSofridosA = 0;
+        long golsSofridosB = 0;
+        for (DesempenhoJogador desempenho : desempenhos.values()) {
+            if (desempenho.time.equals(timeA)) {
+                golsSofridosA += desempenho.golsSofridos;
+            } else {
+                golsSofridosB += desempenho.golsSofridos;
+            }
+        }
+
+        if (golsSofridosA != golsB) {
+            throw new GolsSofridosIncompativeisException(
+                    "A soma dos gols sofridos por " + timeA.getNome() + " (" + golsSofridosA
+                            + ") deve corresponder aos gols marcados por " + timeB.getNome()
+                            + " (" + golsB + "). Corrija os desempenhos antes de encerrar a partida."
+            );
+        }
+        if (golsSofridosB != golsA) {
+            throw new GolsSofridosIncompativeisException(
+                    "A soma dos gols sofridos por " + timeB.getNome() + " (" + golsSofridosB
+                            + ") deve corresponder aos gols marcados por " + timeA.getNome()
+                            + " (" + golsA + "). Corrija os desempenhos antes de encerrar a partida."
+            );
+        }
     }
 
 }
