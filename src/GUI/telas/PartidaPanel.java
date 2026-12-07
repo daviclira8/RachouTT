@@ -310,13 +310,13 @@ public class PartidaPanel extends JPanel {
             );
             return;
         }
-        if (partida.getGolsDoJogador(jogador).isPresent()) {
-            JOptionPane.showMessageDialog(
+        boolean corrigindo = partida.getGolsDoJogador(jogador).isPresent();
+        if (corrigindo && JOptionPane.showConfirmDialog(
                     this,
-                    "As estatísticas deste jogador já foram registradas.",
-                    "Estatísticas registradas",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+                    "As estatísticas deste jogador já foram registradas. Deseja corrigi-las?",
+                    "Corrigir desempenho",
+                    JOptionPane.YES_NO_OPTION
+            ) != JOptionPane.YES_OPTION) {
             return;
         }
 
@@ -338,7 +338,11 @@ public class PartidaPanel extends JPanel {
                 : partida.getTimeB();
         try {
             Math.addExact(calcularGols(time), gols);
-            partida.registrarDesempenhoPartidaJogador(jogador, gols, assistencias, golsSofridos, time);
+            if (corrigindo) {
+                partida.corrigirDesempenhoPartidaJogador(jogador, gols, assistencias, golsSofridos, time);
+            } else {
+                partida.registrarDesempenhoPartidaJogador(jogador, gols, assistencias, golsSofridos, time);
+            }
             if (todosDesempenhosRegistrados()) {
                 partida.registrarResultado(
                         calcularGols(partida.getTimeA()),
@@ -349,6 +353,7 @@ public class PartidaPanel extends JPanel {
             atualizarFase.run();
         } catch (RuntimeException erro) {
             Dialogos.mostrarErro(this, erro);
+            atualizarTela();
         }
     }
 
