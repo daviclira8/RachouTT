@@ -138,7 +138,7 @@ public class PartidaPanel extends JPanel {
         JPanel topo = new JPanel(new BorderLayout(0, 8));
         topo.setOpaque(false);
 
-        JLabel subtitulo = new JLabel("Jogadores por time");
+        JLabel subtitulo = new JLabel("Jogadores por time (clique para registrar/corrigir)");
         subtitulo.setFont(new Font("SansSerif", Font.BOLD, 17));
         topo.add(subtitulo, BorderLayout.NORTH);
 
